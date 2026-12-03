@@ -43,7 +43,7 @@ jobs:
           ./goldbach 1e9 4 test.ckpt
           ./goldbach --range 100000000000000 100000010000000 4
           ./carry_exact --theorem2
-          ./gosper_hunt 11 26 4
+          ./gosper_hunt 11 5e7 4
           python3 scripts/verify_nmin.py
           ./baseline 1e6
 
@@ -60,6 +60,6 @@ jobs:
           ./goldbach.exe 1e9 4 test.ckpt
           ./goldbach.exe --range 100000000000000 100000010000000 4
           ./carry_exact.exe --theorem2
-          ./gosper_hunt.exe 11 26 4
+          ./gosper_hunt.exe 11 5e7 4
           python scripts/verify_nmin.py
           ./baseline.exe 1e6

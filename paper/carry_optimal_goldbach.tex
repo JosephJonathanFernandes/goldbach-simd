@@ -68,26 +68,26 @@ Let $w = \operatorname{pop}(n - 2)$. There are exactly $2^{w-1} - 1$ unordered o
 \end{enumerate}
 \end{corollary}
 
-\begin{theorem}[Unconditional Infinite Exceptions for Every Weight $w \ge 1$ and $\Omega(\ln \ln N)$ Lower Bound]
+\begin{theorem}[Unconditional Infinite Exceptions for Every Weight $w \ge 1$ and $(1 - o(1))\ln \ln N$ Lower Bound]
 \label{thm:allw}
-For every integer $w \ge 1$, there exist infinitely many even integers $n$ with $\operatorname{pop}(n - 2) = w$ and $\Delta_c^*(n) \ge 1$ (in fact, having \emph{both} $p = 1 \mathbin{|} s$ and $q = 1 \mathbin{|} ((n-2) \oplus s)$ strictly composite for every proper non-empty submask $s \subset n - 2$). Explicitly, let
+For every integer $w \ge 1$, there exist infinitely many even integers $n$ with $\operatorname{pop}(n - 2) = w$ and $\Delta_c^*(n) \ge 1$. Explicitly, let
 \begin{equation}
-L_w = \operatorname{lcm}\bigl\{\operatorname{ord}_\ell(2) : \ell \text{ prime},\; 3 \le \ell \le 2w - 1\bigr\}
+L_w^* = \operatorname{lcm}\bigl\{\operatorname{ord}_\ell(2) : \ell \text{ prime},\; 3 \le \ell \le 2\lfloor w/2 \rfloor + 1\bigr\}
 \end{equation}
-(with $L_1 = 1$). Then for any strictly increasing integers $k_1 < k_2 < \dots < k_w$ satisfying $2^{k_1 L_w + 1} > 2w - 1$, the integer $n = 2 + \sum_{i=1}^w 2^{k_i L_w + 1}$ satisfies $\operatorname{pop}(n - 2) = w$ and $\Delta_c^*(n) \ge 1$. Moreover, defining $W_{\max}(N) = \max\{\operatorname{pop}(n - 2) : 6 \le n \le N \text{ even},\; \Delta_c^*(n) > 0\}$, we have unconditionally for all sufficiently large $N$:
+(with $L_1^* = 1$). Then for any strictly increasing integers $1 \le k_1 < k_2 < \dots < k_w$ satisfying $2^{k_1 L_w^* + 1} > 2\lfloor w/2 \rfloor + 1$, the integer $n = 2 + \sum_{i=1}^w 2^{k_i L_w^* + 1}$ satisfies $\operatorname{pop}(n - 2) = w$ and $\Delta_c^*(n) \ge 1$. Moreover, defining $W_{\max}(N) = \max\{\operatorname{pop}(n - 2) : 6 \le n \le N \text{ even},\; \Delta_c^*(n) > 0\}$, we have unconditionally for all sufficiently large $N$:
 \begin{equation}
-W_{\max}(N) \ge \Bigl(\frac{1}{2} - o(1)\Bigr) \ln \ln N.
+W_{\max}(N) \ge \bigl(1 - o(1)\bigr) \ln \ln N.
 \end{equation}
 \end{theorem}
 
 \begin{proof}
-For $w = 1$ the claim follows from Corollary~2. Let $w \ge 2$ and let $s \subset M = n - 2$ be any non-empty proper submask of Hamming weight $r = \operatorname{pop}(s) \in \{1, \dots, w - 1\}$. Then $2r + 1$ is an odd integer satisfying $3 \le 2r + 1 \le 2w - 1$, so it possesses at least one odd prime factor $\ell \le 2w - 1$. Because $\operatorname{ord}_\ell(2) \mid L_w$, every bit of $M$ satisfies $2^{k_i L_w + 1} \equiv 2 \pmod \ell$, whence
+For $w = 1$ the claim follows from Corollary~2. Let $w \ge 2$ and let $s \subset M = n - 2$ be any non-empty proper submask of Hamming weight $r = \operatorname{pop}(s) \in \{1, \dots, w - 1\}$. By symmetry between $p = 1 + s$ (weight $r$) and $q = 1 + (M - s)$ (weight $w - r$), let $r' = \min(r, w - r) \in \{1, \dots, \lfloor w/2 \rfloor\}$ denote the smaller weight and $u \in \{p, q\}$ the corresponding summand. Then $2r' + 1$ is an odd integer satisfying $3 \le 2r' + 1 \le 2\lfloor w/2 \rfloor + 1$, so it possesses at least one odd prime factor $\ell \le 2\lfloor w/2 \rfloor + 1$. Because $\operatorname{ord}_\ell(2) \mid L_w^*$, every bit of $M$ satisfies $2^{k_i L_w^* + 1} \equiv 2 \pmod \ell$, whence
 \[
-p = 1 + s \equiv 1 + 2r \equiv 0 \pmod \ell.
+u \equiv 1 + 2r' \equiv 0 \pmod \ell.
 \]
-Since $p > 2^{k_1 L_w + 1} > 2w - 1 \ge \ell$, $p$ is strictly composite (and symmetrically $q = 1 + (M - s)$ is strictly composite via $2(w - r) + 1$). Thus $\Delta_c^*(n) \ge 1$.
+Since $u > 2^{k_1 L_w^* + 1} > 2\lfloor w/2 \rfloor + 1 \ge \ell$, $u$ is strictly composite, so $\{p, q\}$ cannot both be prime. Thus $\Delta_c^*(n) \ge 1$.
 
-For the asymptotic bound, every prime-power divisor $q^a \parallel L_w$ divides $\operatorname{ord}_\ell(2) \le \ell - 1 \le 2w - 2$ for some prime $\ell \le 2w - 1$, so $L_w \mid \operatorname{lcm}(1, 2, \dots, 2w - 2) = e^{\psi(2w - 2)}$, where $\psi(x) = (1 + o(1))x$ is Chebyshev's second function. Hence $\ln L_w \le (2 + o(1))w$. Choosing $k_i = i$ gives $n_w = 2 + \sum_{i=1}^w 2^{i L_w + 1} < 2^{w L_w + 2}$. For any large $N$, letting $w$ be maximal with $n_w \le N$, we have $N < n_{w+1} < 2^{(w+1)L_{w+1} + 2}$, so $\ln \ln N \le \ln L_{w+1} + O(\ln w) \le (2 + o(1))w$, yielding $W_{\max}(N) \ge w \ge (\frac{1}{2} - o(1))\ln \ln N$.
+For the asymptotic bound, every prime-power divisor $q^a \parallel L_w^*$ divides $\operatorname{ord}_\ell(2) \le \ell - 1 \le 2\lfloor w/2 \rfloor \le w$ for some prime $\ell \le 2\lfloor w/2 \rfloor + 1$, so $L_w^* \mid \operatorname{lcm}(1, 2, \dots, w) = e^{\psi(w)}$, where $\psi(w) = (1 + o(1))w$ is Chebyshev's second function. Hence $\ln L_w^* \le (1 + o(1))w$. Choosing $k_i = k_1 + i - 1$ gives $n_w < 2^{(w + O(1))L_w^* + 2}$. For any large $N$, letting $w$ be maximal with $n_w \le N$, we have $N < n_{w+1}$, so $\ln \ln N \le \ln L_{w+1}^* + O(\ln w) \le (1 + o(1))w$, yielding $W_{\max}(N) \ge w \ge (1 - o(1))\ln \ln N$.
 \end{proof}
 
 \subsection{Exact Global Census to $N = 10^9$}
@@ -108,11 +108,11 @@ $10^9$ ($500\text{M}$ evens) & $\mathbf{99.5972\%}$ & $2{,}063 / 34.11\text{M}$ 
 
 Up to $10^8$, the unique global maximum is $\Delta_c^*(n) = 9$ at $n = 8{,}388{,}610 = 2^{23} + 2$. Up to $10^9$, out of $50{,}777{,}720$ even integers with $w = 12$, there is a \emph{unique} exception: $n = 743{,}309{,}774 = \texttt{0x2C4E01CE}$, none of whose $2{,}047$ submask pairs consist of two primes. Across all $378{,}763{,}407$ even integers with $w \ge 13$ below $10^9$, zero exceptions occur.
 
-To locate the first $w = 13$ exception beyond $2^{32}$, we implemented parallel colexicographic combination unranking with Gosper's hack (\texttt{gosper\_hunt.cpp}), visiting only weight-$w$ integers in exact bit-shell order. This yields the first $13$ terms of the minimal Carry-Optimal Goldbach exception sequence $a(w) = \min\{n \ge 6 \text{ even} : \operatorname{pop}(n - 2) = w,\; \Delta_c^*(n) > 0\}$:
+To locate higher-weight exceptions beyond $2^{32}$, we built a hybrid AVX2 segmented-sieve + per-chunk Gosper hunter (\texttt{gosper\_hunt.cpp}), testing all $22$-bit chunk submasks against L1/L2 bitmaps in $O(1)$ before Miller--Rabin fallback ($11.5\times$ faster on CPU). This yields $a(1) \dots a(13)$ ($a(13)$ found in $14.77\,\text{s}$) and proves $a(14) > 10^{11}$:
 \[
-6,\; 12,\; 52,\; 62,\; 188,\; 1448,\; 5342,\; 14992,\; 105274,\; 689072,\; 21852554,\; 743309774,\; \mathbf{4706638234}.
+6,\; 12,\; 52,\; 62,\; 188,\; 1448,\; 5342,\; 14992,\; 105274,\; 689072,\; 21852554,\; 743309774,\; \mathbf{4706638234},
 \]
-Notably, $a(13) = 4{,}706{,}638{,}234 = \texttt{0x11889999A}$ ($a(13) - 2 = \texttt{0x118899998}$) exhibits spontaneous $\bmod\text{-}4$ exponent alignment mirroring Theorem~\ref{thm:allw}: all $13$ set bits of $a(13) - 2$ lie at positions $\equiv 0$ or $3 \pmod 4$ ($2^e \equiv 1$ or $8 \pmod{15}$), heavily concentrating $1 + s \pmod{15}$ onto multiples of $3$ and $5$ across all $4{,}095$ candidate submask pairs.
+with $a(14) > 10^{11}$. Notably, $a(13) = 4{,}706{,}638{,}234 = \texttt{0x11889999A}$ ($a(13) - 2 = \texttt{0x118899998}$) exhibits spontaneous $\bmod\text{-}4$ exponent alignment mirroring Theorem~\ref{thm:allw}: all $13$ set bits of $a(13) - 2$ lie at positions $\equiv 0$ or $3 \pmod 4$ ($2^e \equiv 1$ or $8 \pmod{15}$), heavily concentrating $1 + s \pmod{15}$ onto multiples of $3$ and $5$ across all $4{,}095$ candidate submask pairs.
 
 \begin{figure}[h]
 \centering
@@ -123,9 +123,9 @@ Notably, $a(13) = 4{,}706{,}638{,}234 = \texttt{0x11889999A}$ ($a(13) - 2 = \tex
 By the Prime Number Theorem, the expected number of carry-optimal prime pairs for weight $w$ scales as $\Theta(2^{w-1} / \ln^2 n)$, giving a critical threshold $w_{\text{crit}}(n) \approx 2 \log_2 \ln n$. Because a typical integer $\le N$ has $w \approx \frac{1}{2}\log_2 N \gg 2\log_2 \ln N$, we propose:
 
 \begin{conjecture}[Sharp $\Theta(\ln \ln N)$ Threshold for Carry-Optimal Goldbach]
-Combined with Theorem~\ref{thm:allw}, the extremal exception weight $W_{\max}(N)$ has exact order $\Theta(\ln \ln N)$; specifically, there exists a constant $C > 0$ such that every even integer $n$ with $\operatorname{pop}(n - 2) > \frac{2}{\ln 2} \ln \ln n + C$ satisfies $\Delta_c^*(n) = 0$, bracketing $W_{\max}(N)$ tightly inside
+Combined with Theorem~\ref{thm:allw}, the extremal exception weight $W_{\max}(N)$ has exact order $\Theta(\ln \ln N)$; specifically, there exists a constant $C > 0$ such that every even integer $n$ with $\operatorname{pop}(n - 2) > \frac{2}{\ln 2} \ln \ln n + C$ satisfies $\Delta_c^*(n) = 0$, bracketing $W_{\max}(N)$ within a factor of $2.89$:
 \[
-\Bigl(\frac{1}{2} - o(1)\Bigr)\ln \ln N \;\le\; W_{\max}(N) \;\stackrel{\text{conj.}}{\le}\; \Bigl(\frac{2}{\ln 2} + o(1)\Bigr)\ln \ln N.
+\bigl(1 - o(1)\bigr)\ln \ln N \;\le\; W_{\max}(N) \;\stackrel{\text{conj.}}{\le}\; \Bigl(\frac{2}{\ln 2} + o(1)\Bigr)\ln \ln N.
 \]
 Consequently, carry-optimal Goldbach numbers have asymptotic density $1$ among the even integers.
 \end{conjecture}

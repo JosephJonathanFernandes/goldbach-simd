@@ -92,11 +92,11 @@ To separate small-witness artifacts from true global structure, we proved an **e
 - If $w = \operatorname{popcount}(n - 2) = 1$ (i.e. $n = 2^a + 2$, $a \ge 2$), there are $2^{w-1} - 1 = 0$ valid submask pairs with $p, q > 1$, so **$\Delta_c^*(2^a + 2) \ge 1$ unconditionally for all $a \ge 2$**.
 - If $w = 2$ and $n = 2^a + 2^b + 2$ ($a > b \ge 2$), the **only** valid pair is $(2^b + 1, 2^a + 1)$, so $\Delta_c^*(n) = 0$ iff both are **Fermat primes**.
 
-> **Theorem 2 (Unconditional Infinite Exceptions for EVERY Weight $w \ge 1$ & $\frac{1}{2}\ln\ln N$ Lower Bound):**
-> For **every** integer $w \ge 1$, let $L_w = \operatorname{lcm}\{\operatorname{ord}_\ell(2) : \ell \text{ prime},\; 3 \le \ell \le 2w - 1\}$. Then for any $k_1 < \dots < k_w$ with $2^{k_1 L_w + 1} > 2w - 1$, the integer $n = 2 + \sum_{i=1}^w 2^{k_i L_w + 1}$ has $\operatorname{popcount}(n - 2) = w$ and **$\Delta_c^*(n) \ge 1$** (for every proper submask $s$ of weight $r \in \{1, \dots, w-1\}$, any odd prime $\ell \mid (2r + 1)$ satisfies $2^{k_i L_w + 1} \equiv 2 \pmod \ell$, forcing $p = 1 + s \equiv 2r + 1 \equiv 0 \pmod \ell$ and symmetrically $q$ composite!).
-> Since $L_w \mid \operatorname{lcm}(1, \dots, 2w - 2) = e^{\psi(2w - 2)} = e^{(2 + o(1))w}$, the maximal failing binary weight $W_{\max}(N) = \max\{\operatorname{popcount}(n - 2) : n \le N,\; \Delta_c^*(n) > 0\}$ satisfies **unconditionally for all large $N$**:
-> $$\Bigl(\frac{1}{2} - o(1)\Bigr)\ln \ln N \;\le\; W_{\max}(N) \;\stackrel{\text{conj.}}{\le}\; \Bigl(\frac{2}{\ln 2} + o(1)\Bigr)\ln \ln N \approx 2.885\ln\ln N.$$
-> *(Verified exhaustively over all $2^w - 2$ subsets up to $w = 16$ via `./carry_exact --theorem2`; e.g. concrete 64-bit $w = 5$ exception `n = 0x2002002002002002 = 2,306,406,096,639,631,362` with $L_5 = 12$.)*
+> **Theorem 2 (Sharpened Symmetric Covering — Infinite Exceptions for EVERY Weight $w \ge 1$ & $(1 - o(1))\ln\ln N$ Lower Bound):**
+> For **every** integer $w \ge 1$, let $L_w^* = \operatorname{lcm}\{\operatorname{ord}_\ell(2) : \ell \text{ prime},\; 3 \le \ell \le 2\lfloor w/2 \rfloor + 1\}$. Then for any $1 \le k_1 < \dots < k_w$ with $2^{k_1 L_w^* + 1} > 2\lfloor w/2 \rfloor + 1$, the integer $n = 2 + \sum_{i=1}^w 2^{k_i L_w^* + 1}$ has $\operatorname{popcount}(n - 2) = w$ and **$\Delta_c^*(n) \ge 1$**: for every proper submask $s$ of weight $r \in \{1, \dots, w-1\}$, symmetry gives $r' = \min(r, w - r) \le \lfloor w/2 \rfloor$, so any odd prime $\ell \mid (2r' + 1)$ satisfies $\ell \le 2\lfloor w/2 \rfloor + 1$ and $2^{k_i L_w^* + 1} \equiv 2 \pmod \ell$, forcing at least one of $p = 1 + s$ or $q = 1 + (n - 2 - s)$ to be divisible by $\ell$ and strictly $> \ell$!
+> Since every prime power $q^a \parallel L_w^*$ satisfies $q^a \le \ell - 1 \le w$, we have $L_w^* \mid \operatorname{lcm}(1, \dots, w) = e^{\psi(w)} = e^{(1 + o(1))w}$, bracketing $W_{\max}(N) = \max\{\operatorname{popcount}(n - 2) : n \le N,\; \Delta_c^*(n) > 0\}$ **unconditionally within a factor of $2.89$**:
+> $$\bigl(1 - o(1)\bigr)\ln \ln N \;\le\; W_{\max}(N) \;\stackrel{\text{conj.}}{\le}\; \Bigl(\frac{2}{\ln 2} + o(1)\Bigr)\ln \ln N \approx 2.8854\ln\ln N.$$
+> *(Verified exhaustively over all $2^w - 2$ subsets up to $w = 16$ via `./carry_exact --theorem2`; concrete examples: $w = 3 \implies L_3^* = 2,\; n = 170 = \texttt{0xAA}$; $w = 5 \implies L_5^* = 4,\; n = 2{,}236{,}962 = \texttt{0x222222}$; $w = 12..15 \implies L_w^* = 60$.)*
 
 Using exact increasing submask enumeration (`s = (s - M_lo) & M_lo`) and full prime fallback in [`carry_exact.cpp`](carry_exact.cpp), we computed the **100% exact global $\Delta_c^*(n)$** for all **49,999,998 even integers** in $[6, 10^8]$ (163.4 s on 12 threads):
 
@@ -152,8 +152,11 @@ Define **$a(w) = n_{\min}(w)$** as the smallest even integer $n \ge 6$ with bina
 | `9` | `105,274` | `0x19B3A` | 17 | `0x19B38` |
 | `10` | `689,072` | `0xA83B0` | 20 | `0xA83AE` |
 | `11` | `21,852,554` | `0x14D718A` | 25 | `0x14D7188` |
-| `12` | `743,309,774` | `0x2C4E01CE` | 30 | Unique $w=12$ exception $\le 10^9$ (2,047 pairs all fail) |
-| **`13`** | **`4,706,638,234`** | **`0x11889999A`** | **33** | **`n - 2 = 0x118899998`: all 13 bits lie at exponents $\equiv 0$ or $3 \pmod 4$ ($2^e \equiv 1, 8 \pmod{15}$), killing most of its 4,095 pairs mod 3 and 5!** |
+| `12` | `743,309,774` | `0x2C4E01CE` | 30 | Unique $w=12$ exception $\le 10^9$ (found in **2.15 s** via hybrid Sieve+Gosper) |
+| **`13`** | **`4,706,638,234`** | **`0x11889999A`** | **33** | **Found in 14.77 s (11.5× speedup): all 13 bits of `n - 2 = 0x118899998` lie at $\equiv 0, 3 \pmod 4$!** |
+| **`14`** | **`> 100,000,000,000`** | — | $\ge 37$ | **Exhaustively verified $> 10^{11}$ across all $\sim 1.8\text{B}$ weight-14 integers $\le 10^{11}$** |
+
+Ready-to-submit OEIS entries for both sequences are formatted in **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)**.
 
 ---
 

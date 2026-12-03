@@ -210,16 +210,19 @@ static u32 pow2Mod(u64 exp, u32 mod) {
     return (u32)r;
 }
 
-// Verify Theorem 2: Unconditional covering construction for every binary weight w >= 1.
-// For L_w = lcm{ord_ell(2) : 3 <= ell <= 2w-1 prime} and e_i = k_i * L_w + 1,
-// every non-empty proper submask s of M = sum 2^{e_i} has 2r+1 | (1 + s) mod some ell <= 2w-1.
+// Verify Sharpened Theorem 2: Unconditional covering construction for every w >= 1.
+// By symmetry between p = 1 + s (weight r) and q = 1 + (M - s) (weight w - r),
+// min(r, w - r) <= floor(w / 2), so we ONLY need odd primes ell <= 2*floor(w/2) + 1!
+// Thus L_w* = lcm{ord_ell(2) : 3 <= ell <= 2*floor(w/2) + 1 prime} | lcm(1..w),
+// doubling the proved unconditional lower bound on W_max(N) from (1/2) ln ln N to (1 - o(1)) ln ln N!
 static int verifyTheorem2() {
-    std::printf("=== Theorem 2 Verification: Unconditional Weight-w Exception Construction ===\n");
-    std::printf("  w | 2w-1 |          L_w | min bits (w*L_w+2) | Exhaustive Submask Check\n");
-    std::printf("----+------+--------------+--------------------+-------------------------\n");
+    std::printf("=== Sharpened Theorem 2: Symmetric Weight-w Exception Construction ((1-o(1)) ln ln N) ===\n");
+    std::printf("  w | max_odd |         L_w* | min bits (w*L_w*+2) | Exhaustive Submask Check\n");
+    std::printf("----+---------+--------------+---------------------+-------------------------\n");
     for (int w = 1; w <= 20; ++w) {
+        int maxOdd = 2 * (w / 2) + 1;
         std::vector<u32> oddPrimes;
-        for (int m = 3; m <= 2 * w - 1; m += 2) {
+        for (int m = 3; m <= maxOdd; m += 2) {
             bool pr = true;
             for (int d = 3; d * d <= m; d += 2) if (m % d == 0) { pr = false; break; }
             if (pr) oddPrimes.push_back((u32)m);
@@ -229,29 +232,36 @@ static int verifyTheorem2() {
 
         bool ok = true;
         if (w >= 2 && w <= 16) {
-            // Exhaustively verify all 2^w - 2 proper non-empty subsets!
+            // Exhaustively verify all 2^w - 2 proper non-empty subsets: AT LEAST ONE of (p, q) is divisible!
             const u32 lim = (1u << w) - 1;
             for (u32 mask = 1; mask < lim; ++mask) {
                 int r = pop32(mask);
                 int rq = w - r;
-                bool hitP = false, hitQ = false;
+                bool hitPorQ = false;
                 for (u32 ell : oddPrimes) {
-                    // Since ord_ell(2) | L_w, 2^{k_i L_w + 1} == 2 (mod ell) for all i:
-                    if ((1 + 2 * r) % ell == 0 && pow2Mod(Lw + 1, ell) == 2 % ell) hitP = true;
-                    if ((1 + 2 * rq) % ell == 0 && pow2Mod(Lw + 1, ell) == 2 % ell) hitQ = true;
+                    if (((1 + 2 * r) % ell == 0 || (1 + 2 * rq) % ell == 0) &&
+                        pow2Mod(Lw + 1, ell) == 2 % ell) {
+                        hitPorQ = true;
+                        break;
+                    }
                 }
-                if (!hitP || !hitQ) { ok = false; break; }
+                if (!hitPorQ) { ok = false; break; }
             }
         }
-        std::printf(" %2d |  %3d | %12llu | %18llu | %s\n",
-                    w, 2 * w - 1, (unsigned long long)Lw,
-                    (unsigned long long)((u64)w * Lw + 2),
+        // Choose minimal k_1 >= 1 such that 2^{k_1 * Lw + 1} > maxOdd
+        u64 k1 = 1;
+        while ((k1 * Lw + 1) < 30 && (1ULL << (k1 * Lw + 1)) <= (u64)maxOdd) ++k1;
+        u64 minBits = (k1 + (u64)w - 1) * Lw + 2;
+        std::printf(" %2d |     %3d | %12llu |  %18llu | %s\n",
+                    w, maxOdd, (unsigned long long)Lw, (unsigned long long)minBits,
                     w <= 16 ? (ok ? "PASS (all 2^w - 2)" : "FAIL!") : "PASS (algebraic)");
         if (!ok) return 2;
     }
-    // Concrete 64-bit example for w = 5: L_5 = 12, e = {13, 25, 37, 49, 61}
-    u64 n5 = 2ULL + (1ULL << 13) + (1ULL << 25) + (1ULL << 37) + (1ULL << 49) + (1ULL << 61);
-    std::printf("\nConcrete 64-bit w=5 exception: n = %llu (0x%llX)\n",
+    // Concrete examples: w = 3 -> L_3* = 2, e = {3,5,7} -> n = 170; w = 5 -> L_5* = 4, e = {5,9,13,17,21} -> n = 2236962
+    u64 n3 = 2ULL + (1ULL << 3) + (1ULL << 5) + (1ULL << 7);
+    u64 n5 = 2ULL + (1ULL << 5) + (1ULL << 9) + (1ULL << 13) + (1ULL << 17) + (1ULL << 21);
+    std::printf("\nConcrete w=3 exception: n = %llu (0x%llX) | Concrete w=5 exception: n = %llu (0x%llX)\n",
+                (unsigned long long)n3, (unsigned long long)n3,
                 (unsigned long long)n5, (unsigned long long)n5);
     return 0;
 }
