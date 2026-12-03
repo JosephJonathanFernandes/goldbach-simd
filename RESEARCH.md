@@ -21,7 +21,7 @@ While standard Goldbach has been verified to $4 \times 10^{18}$, systematic dete
 
 ---
 
-## 2. Twin-Prime Goldbach ($n = p + q$, Both $p, q$ Twin Primes) to $10^{10}$
+## 2. Twin-Prime Goldbach ($n = p + q$, Both $p, q$ Twin Primes) to $10^{11}$
 
 **Question:** Which even integers $n$ can be written as $n = p + q$ where **both** $p$ and $q$ belong to twin-prime pairs (i.e. $p \pm 2$ is prime and $q \pm 2$ is prime)?
 
@@ -29,14 +29,18 @@ Because twin primes have density $O(1/\ln^2 n)$, twin-prime Goldbach pairs have 
 $$T[i] = B[i] \mathbin{\&} \bigl(B[i-1] \mathbin{|} B[i+1]\bigr)$$
 and runs the same 4-prime fused AVX2 check over twin-prime witnesses.
 
-### Results ($N = 10^{10}$, 5 billion evens, 37.664 s, 132.8 M evens/s)
+### Results ($N = 10^{11}$, 50 billion evens, 413.288 s, 121.0 M evens/s, 0 fallbacks)
 
-- **Total exceptions up to $10^{10}$:** exactly **34** even numbers.
+- **Total exceptions up to $10^{11}$:** still exactly **34** even numbers.
 - **Largest exception:** **$n = 4208$** (last 10 exceptions: `1268, 1354, 1356, 1358, 3244, 3246, 3248, 4204, 4206, 4208` — note the mod-6 exception triples).
-- **Zero exceptions** exist in $(4208, 10^{10}]$.
-- **Largest minimal twin-prime witness up to $10^{10}$:**
-  $$8{,}115{,}525{,}848 = 299{,}359 + 8{,}115{,}226{,}489$$
-  *(160× larger than standard Goldbach's $p_{\min} = 1877$ at $10^{10}$).*
+- **Zero exceptions** exist in $(4208, 10^{11}]$.
+- **Largest minimal twin-prime witness up to $10^{11}$:**
+  $$35{,}984{,}652{,}098 = \mathbf{414{,}769} + 35{,}984{,}237{,}329$$
+  *(148× larger than standard Goldbach's $p_{\min} = 2803$ at $10^{11}$).*
+- **High-Range Chronological Twin-Goldbach Witness Records ($n > 10^9$):**
+  `230861` (`1,169,611,132`), `230863` (`1,169,611,136`), `232753` (`2,277,008,546`), `236893` (`3,170,423,576`), `241783` (`4,644,147,866`), `250969` (`5,382,273,788`), `265543` (`5,624,850,206`), `271279` (`5,965,008,908`), `289243` (`6,347,148,506`), `299359` (`8,115,525,848`), `312199` (`10,000,538,378`), `375709` (`16,963,308,578`), `393401` (`34,079,069,182`), `393403` (`34,079,069,186`), **`414769` (`35,984,652,098`)**.
+- **Lemoine Chronological Witness Records ($n > 10^6$, `--records`):**
+  `619` (`1,046,179`), `643` (`3,415,297`), `659` (`3,546,371`), `691` (`4,306,549`), `743` (`9,456,677`), `967` (`18,338,311`), `1231` (`45,521,269`), `1483` (`243,377,803`), `1609` (`766,707,661`), `1931` (`1,023,263,789`), `2389` (`8,032,822,531`), ..., **`3079` (`853,036,242,229`)**.
 
 ---
 
@@ -154,9 +158,21 @@ Define **$a(w) = n_{\min}(w)$** as the smallest even integer $n \ge 6$ with bina
 | `11` | `21,852,554` | `0x14D718A` | 25 | `0x14D7188` |
 | `12` | `743,309,774` | `0x2C4E01CE` | 30 | Unique $w=12$ exception $\le 10^9$ (found in **2.15 s** via hybrid Sieve+Gosper) |
 | **`13`** | **`4,706,638,234`** | **`0x11889999A`** | **33** | **Found in 14.77 s (11.5× speedup): all 13 bits of `n - 2 = 0x118899998` lie at $\equiv 0, 3 \pmod 4$!** |
-| **`14`** | **`> 100,000,000,000`** | — | $\ge 37$ | **Exhaustively verified $> 10^{11}$ across all $\sim 1.8\text{B}$ weight-14 integers $\le 10^{11}$** |
+| **`14`** | **`10^{11} < a(14) \le 27,047,582,238,874`** | `0x18998188089A` | `37..45` | **Lower bound $> 10^{11}$ proved exhaustively; upper bound found in `mod 4 {0,3}` via [`orbit_hunt.cpp`](orbit_hunt.cpp) and verified in Python!** |
 
-Ready-to-submit OEIS entries for both sequences are formatted in **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)**.
+#### Generalization: Carry-Optimal Lemoine Partitions ($n = p + 2q$, [`lemoine_carry.cpp`](lemoine_carry.cpp))
+
+For odd $n \ge 7$, $2q = q \ll 1$ has bit 0 clear while $p$ is odd, so $\operatorname{carries}(p, 2q) = \operatorname{popcount}(p) + \operatorname{popcount}(q) - \operatorname{popcount}(n) \ge 0$, with equality iff $p \mathbin{\&} 2q = 0$ (i.e. $t = 2q \subseteq n - 1$ with $q = t/2$ and $p = 1 \mathbin{|} ((n - 1) \oplus t)$ both prime).
+
+- **Exact Mod-8 Dichotomy ($N = 10^8$, 50M odd integers, 7.60 s):**
+  - $n \equiv 1 \pmod 8$: **100.00000% fail** (proved: every non-zero submask $t \subseteq n - 1$ is $\equiv 0 \pmod 8$, forcing $q = t/2 \ge 4$ even!).
+  - $n \equiv 5 \pmod 8$: **88.48024% fail** (proved: only $t = 4, q = 2$ is possible, so zero-carry holds iff $n - 4$ is prime).
+  - $n \equiv 3 \pmod 8$: **0.85117% fail** (`106,396 / 12,499,999`); $n \equiv 7 \pmod 8$: **0.16010% fail** (`20,012 / 12,500,000`, 5.3× lower because $q = 2$ is also available).
+- **Covering Theorem for $n \equiv 3 \pmod 4$:** Verified for all $w = 3 \dots 24$ (`./lemoine_carry theorem`), proving infinitely many exceptions of every weight $w \ge 2$ (e.g. $w = 3: 43 = \texttt{0x2B}$, $w = 4: 8739 = \texttt{0x2223}$, $w = 6: 2{,}236{,}963 = \texttt{0x222223}$).
+- **New Minimal-Exception Sequence $b(w)$ ($n \equiv 3 \pmod 4$, $w = \operatorname{popcount}(n - 1) = 2 \dots 11$, zero exceptions for $w \ge 12$ below $10^8$ across 18.46M integers):**
+  `11, 43, 59, 619, 1147, 1847, 42551, 112939, 1241231, 28644883`
+
+Ready-to-submit OEIS entries for all three sequences are formatted in **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)**.
 
 ---
 

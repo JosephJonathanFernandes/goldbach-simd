@@ -268,6 +268,9 @@ struct SieveEnv {
 
     gb::Mutex statMutex;
     u64 recordP = 0, recordN = 0;
+    bool logRecords = false;
+    u64 directRecP = 0;
+    std::vector<std::pair<u64, u64>> recCand; // (n, witness) candidates for chronological records
     std::vector<u64> exceptions; // for twin-prime Goldbach or carry excess > 0
 
     // Carry-excess stats
@@ -344,7 +347,8 @@ static void worker(void* arg) {
     std::vector<u32> nextIdx(nMed + 1), primeStep(nMed + 1), overlapIdx(nMed + 1);
     std::vector<LargeHit> buckets[BATCH_CHUNKS];
 
-    u64 localRecordP = 0, localRecordN = 0;
+    u64 localRecordP = sh->directRecP, localRecordN = 0;
+    std::vector<std::pair<u64, u64>> localRecs;
     std::vector<u64> localExceptions;
     u64 lCarryTotal = 0, lCarryHist[64] = {0}, lCarryByPop[64] = {0}, lTotalByPop[64] = {0};
     u64 lMaxCarryExcess = 0, lMaxCarryN = 0;
@@ -546,7 +550,10 @@ static void worker(void* arg) {
                                         if (isTwinPrimeMR(p) && isTwinPrimeMR(n - p)) { witness = p; break; }
                                     if (!witness) localExceptions.push_back(n);
                                 }
-                                if (witness > localRecordP) { localRecordP = witness; localRecordN = n; }
+                                if (witness > localRecordP) {
+                                    localRecordP = witness; localRecordN = n;
+                                    if (sh->logRecords) localRecs.push_back({n, witness});
+                                }
                             }
                         } else if (lastP > localRecordP) {
                             for (u64 k = 0; k < count; ++k) {
@@ -557,7 +564,11 @@ static void worker(void* arg) {
                                     u32 bb = baseBit + offs[jj];
                                     if ((B[bb >> 6] >> (bb & 63)) & 1) { best = sh->smallPrimes[jj]; break; }
                                 }
-                                if (best == lastP) { localRecordP = lastP; localRecordN = n; break; }
+                                if (best == lastP) {
+                                    localRecordP = lastP; localRecordN = n;
+                                    if (sh->logRecords) localRecs.push_back({n, lastP});
+                                    break;
+                                }
                             }
                         }
                     }
@@ -661,6 +672,7 @@ static void worker(void* arg) {
 
     gb::LockGuard lk(sh->statMutex);
     if (localRecordP > sh->recordP) { sh->recordP = localRecordP; sh->recordN = localRecordN; }
+    for (auto& pr : localRecs) sh->recCand.push_back(pr);
     for (u64 x : localExceptions) sh->exceptions.push_back(x);
     sh->carryTotal += lCarryTotal;
     for (int i = 0; i < 64; ++i) {
@@ -712,7 +724,8 @@ int main(int argc, char** argv) {
     SieveEnv sh;
     sh.mode = mode;
     sh.N = N;
-    sh.PMAX = (mode == MODE_TWIN) ? (1u << 18) : (mode == MODE_LEMOINE ? (1u << 15) : (1u << 14));
+    sh.logRecords = (argc > 4 && std::string(argv[4]) == "--records");
+    sh.PMAX = (mode == MODE_TWIN) ? (1u << 19) : (mode == MODE_LEMOINE ? (1u << 15) : (1u << 14));
     sh.densePrimes = (mode == MODE_TWIN) ? 96 : 64;
 
     // --- Direct verification of [4, DIRECT_LIMIT) ----------------------------
@@ -730,12 +743,16 @@ int main(int argc, char** argv) {
                 if (2 * (u64)q >= n) break;
                 if (isP[n - 2 * q]) {
                     ok = true;
-                    if (q > sh.recordP) { sh.recordP = q; sh.recordN = n; }
+                    if (q > sh.recordP) {
+                        sh.recordP = q; sh.recordN = n;
+                        if (sh.logRecords) sh.recCand.push_back({n, q});
+                    }
                     break;
                 }
             }
             if (!ok) { std::printf("LEMOINE COUNTEREXAMPLE: %llu\n", (unsigned long long)n); return 1; }
         }
+        sh.directRecP = sh.recordP;
     } else if (mode == MODE_TWIN) {
         for (u64 n = 4; n < directEnd; n += 2) {
             bool ok = false;
@@ -743,12 +760,16 @@ int main(int argc, char** argv) {
                 if (p > n / 2) break;
                 if (isTwin[p] && isTwin[n - p]) {
                     ok = true;
-                    if (p > sh.recordP) { sh.recordP = p; sh.recordN = n; }
+                    if (p > sh.recordP) {
+                        sh.recordP = p; sh.recordN = n;
+                        if (sh.logRecords) sh.recCand.push_back({n, p});
+                    }
                     break;
                 }
             }
             if (!ok) sh.exceptions.push_back(n);
         }
+        sh.directRecP = sh.recordP;
     } else if (mode == MODE_CARRY) {
         for (u64 n = 6; n < directEnd; n += 2) {
             int target = popcnt64(n) + ctz64(n);
@@ -829,6 +850,18 @@ int main(int argc, char** argv) {
                     (unsigned long long)(sh.recordN - 2 * sh.recordP),
                     (unsigned long long)sh.recordP);
         std::printf("  fallback checks  : %llu\n", (unsigned long long)sh.fallbackCount.load());
+        if (sh.logRecords) {
+            std::sort(sh.recCand.begin(), sh.recCand.end());
+            std::printf("  Chronological minimal-witness records:\n");
+            u64 cur = 0;
+            for (auto& pr : sh.recCand) {
+                if (pr.second > cur) {
+                    cur = pr.second;
+                    std::printf("    witness=%7llu  at n=%llu\n",
+                                (unsigned long long)pr.second, (unsigned long long)pr.first);
+                }
+            }
+        }
     } else if (mode == MODE_TWIN) {
         std::sort(sh.exceptions.begin(), sh.exceptions.end());
         std::printf("Twin-Prime Goldbach scanned all even n in [4, %llu]\n", (unsigned long long)N);
@@ -846,6 +879,18 @@ int main(int argc, char** argv) {
                     (unsigned long long)sh.recordP, (unsigned long long)sh.recordN,
                     (unsigned long long)sh.recordP, (unsigned long long)(sh.recordN - sh.recordP));
         std::printf("  fallback checks  : %llu\n", (unsigned long long)sh.fallbackCount.load());
+        if (sh.logRecords) {
+            std::sort(sh.recCand.begin(), sh.recCand.end());
+            std::printf("  Chronological minimal-witness records:\n");
+            u64 cur = 0;
+            for (auto& pr : sh.recCand) {
+                if (pr.second > cur) {
+                    cur = pr.second;
+                    std::printf("    witness=%7llu  at n=%llu\n",
+                                (unsigned long long)pr.second, (unsigned long long)pr.first);
+                }
+            }
+        }
     } else if (mode == MODE_CARRY) {
         std::printf("Goldbach Carry Excess Delta_c(n) = min_p carries(p, n-p) - v2(n)\n");
         std::printf("  evens analyzed   : %llu\n", (unsigned long long)sh.carryTotal);

@@ -43,6 +43,25 @@ def has_zero_excess(n):
 CLAIMED = {1: 6, 2: 12, 3: 52, 4: 62, 5: 188, 6: 1448, 7: 5342, 8: 14992,
            9: 105274, 10: 689072, 11: 21852554, 12: 743309774, 13: 4706638234}
 
+UPPER_BOUNDS = {14: 27047582238874}
+
+LEMOINE_B = {2: 11, 3: 43, 4: 59, 5: 619, 6: 1147, 7: 1847,
+             8: 42551, 9: 112939, 10: 1241231, 11: 28644883}
+
+def has_zero_lemoine(n):
+    M = n - 1
+    if (M & 4) and is_prime(n - 4):
+        return True
+    if not (M & 2):
+        return False
+    R = M & ~2
+    s = R
+    while s:
+        if s != R and is_prime((2 | s) >> 1) and is_prime(1 | (M ^ (2 | s))):
+            return True
+        s = (s - 1) & R
+    return False
+
 ok = True
 for w, n in CLAIMED.items():
     c1 = bin(n - 2).count("1") == w
@@ -55,5 +74,20 @@ for w, n in CLAIMED.items():
                 break
     status = "OK" if (c1 and c2 and c3) else "FAIL"
     ok &= status == "OK"
-    print(f"w={w:2d} n={n:>12d}  weight={c1}  no-carry-optimal-pair={c2}  minimal={c3 if w <= 9 else 'n/a'}  {status}")
+    print(f"Goldbach a({w:2d})={n:>12d}  weight={c1}  no-zero-pair={c2}  minimal={c3 if w <= 9 else 'n/a'}  {status}")
+
+for w, n in UPPER_BOUNDS.items():
+    c1 = bin(n - 2).count("1") == w
+    c2 = not has_zero_excess(n)
+    status = "OK" if (c1 and c2) else "FAIL"
+    ok &= status == "OK"
+    print(f"Goldbach UB({w:2d})={n:>20d} (0x{n:X})  weight={c1}  no-zero-pair={c2}  {status}")
+
+for w, n in LEMOINE_B.items():
+    c1 = (n % 4 == 3) and (bin(n - 1).count("1") == w)
+    c2 = not has_zero_lemoine(n)
+    status = "OK" if (c1 and c2) else "FAIL"
+    ok &= status == "OK"
+    print(f"Lemoine  b({w:2d})={n:>12d}  mod4=3&weight={c1}  no-zero-pair={c2}  {status}")
+
 sys.exit(0 if ok else 1)

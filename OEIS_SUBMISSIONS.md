@@ -19,7 +19,7 @@ Ready-to-submit entries for the [On-Line Encyclopedia of Integer Sequences (OEIS
   - Theorem 2 (Unconditional Existence for All $w \ge 1$): $a(w)$ exists (is finite) for every $w \ge 1$. Specifically, letting $L_w^* = \operatorname{lcm}\{\operatorname{ord}_\ell(2) : \ell \text{ prime},\; 3 \le \ell \le 2\lfloor w/2 \rfloor + 1\}$, any $n = 2 + \sum_{i=1}^w 2^{k_i L_w^* + 1}$ with $1 \le k_1 < \dots < k_w$ and $2^{k_1 L_w^* + 1} > 2\lfloor w/2 \rfloor + 1$ has $\operatorname{A000120}(n - 2) = w$ and no carry-optimal prime pair (since $\min(r, w - r) \le \lfloor w/2 \rfloor$ forces $2r + 1$ or $2(w-r) + 1$ to share an odd prime factor $\ell \le 2\lfloor w/2 \rfloor + 1$ dividing $1 + s$ or $1 + (n - 2 - s)$).
   - $a(12) = 743309774$ is the unique exception of weight $w = 12$ below $10^9$.
   - $a(13) = 4706638234 = \texttt{0x11889999A}$ has all 13 bits of $a(13) - 2$ at positions $\equiv 0$ or $3 \pmod 4$.
-  - $a(14) > 10^{11}$ (verified deterministically across all weight-14 integers $\le 10^{11}$ via hybrid AVX2 segmented-sieve + Gosper's hack).
+  - $a(14)$ is bracketed by $10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874 = \texttt{0x18998188089A}$ (lower bound proved deterministically via hybrid AVX2 segmented-sieve + Gosper's hack; upper bound found in the $\bmod\text{-}4\ \{0,3\}$ orbit family and verified independently in Python).
 - **Formula (`%F`):**
   - Let $W_{\max}(N) = \max\{w : a(w) \le N\}$. Unconditionally, $W_{\max}(N) \ge (1 - o(1))\ln\ln N$; heuristically, $W_{\max}(N) = (\frac{2}{\ln 2} + o(1))\ln\ln N$, i.e. $\ln\ln a(w) \sim \frac{\ln 2}{2} w$.
 - **Example (`%e`):**
@@ -81,4 +81,22 @@ Ready-to-submit entries for the [On-Line Encyclopedia of Integer Sequences (OEIS
   print([n for n in range(6, 340, 2) if is_A_exception(n)])
   ```
 - **Keywords (`%K`):** `nonn,base`
+- **Author (`%A`):** Joseph Jonathan Fernandes, 2026.
+
+---
+
+## Submission 3: Minimal Carry-Optimal Lemoine Exception $b(w)$ for $n \equiv 3 \pmod 4$
+
+- **Proposed Name (`%N`):**
+  Smallest odd integer $n \equiv 3 \pmod 4$ ($n \ge 7$) with $\operatorname{A000120}(n - 1) = w$ that admits no zero-carry Lemoine partition $n = p + 2q$ ($p$ odd prime, $q$ prime, $p \mathbin{\&} 2q = 0$).
+- **Offset (`%O`):** `2, 1`
+- **Data (`%S`):**
+  ```text
+  11, 43, 59, 619, 1147, 1847, 42551, 112939, 1241231, 28644883
+  ```
+- **Comments (`%C`):**
+  - Since $2q$ has bit 0 clear and $p$ is odd, $\operatorname{carries}(p, 2q) = \operatorname{A000120}(p) + \operatorname{A000120}(q) - \operatorname{A000120}(n) \ge 0$, with equality iff $p \mathbin{\&} 2q = 0$.
+  - For $n \equiv 1 \pmod 8$, no zero-carry Lemoine partition ever exists (100% fail); for $n \equiv 5 \pmod 8$, zero-carry holds iff $n - 4$ is prime ($q = 2$). Only $n \equiv 3 \pmod 4$ exhibits a binary-weight phase transition, with $b(w) < \infty$ for all $w \ge 2$ proved via a covering construction (`lemoine_carry theorem`).
+  - $b(12) > 10^8$ (zero exceptions across all 18,461,445 integers $n \equiv 3 \pmod 4 \le 10^8$ with $w \ge 12$).
+- **Keywords (`%K`):** `nonn,base,hard,more`
 - **Author (`%A`):** Joseph Jonathan Fernandes, 2026.

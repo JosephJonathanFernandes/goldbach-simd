@@ -85,15 +85,27 @@ static inline int clz64(u64 x) { return __builtin_clzll(x); }
 // ---------------------------------------------------------------------------
 // Fallback 64-bit Deterministic Miller-Rabin (used < 0.1% of the time!)
 // ---------------------------------------------------------------------------
+static u64 mulmodSlow(u64 a, u64 b, u64 m) {
+    u64 r = 0; a %= m;
+    while (b) {
+        if (b & 1) { r += a; if (r >= m || r < a) r -= m; }
+        u64 a2 = a + a; if (a2 >= m || a2 < a) a2 -= m; a = a2;
+        b >>= 1;
+    }
+    return r;
+}
 static inline u64 mulmodFast(u64 a, u64 b, u64 m) {
 #if defined(__SIZEOF_INT128__)
     return (u64)((unsigned __int128)a * b % m);
 #else
-    u64 q = (u64)(((long double)a * (long double)b) / (long double)m);
-    int64_t r = (int64_t)(a * b - q * m);
-    while (r < 0) r += (int64_t)m;
-    while ((u64)r >= m) r -= (int64_t)m;
-    return (u64)r;
+    if (m < (1ULL << 50)) {
+        u64 q = (u64)(((long double)a * (long double)b) / (long double)m);
+        int64_t r = (int64_t)(a * b - q * m);
+        while (r < 0) r += (int64_t)m;
+        while ((u64)r >= m) r -= (int64_t)m;
+        return (u64)r;
+    }
+    return mulmodSlow(a, b, m);
 #endif
 }
 static inline u64 powmodFast(u64 a, u64 e, u64 m) {

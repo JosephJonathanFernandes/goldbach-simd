@@ -11,7 +11,7 @@ endif
 
 .PHONY: all test bench clean
 
-all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT)
+all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT)
 
 goldbach$(EXT): goldbach.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
@@ -23,6 +23,12 @@ carry_exact$(EXT): carry_exact.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
 
 gosper_hunt$(EXT): gosper_hunt.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+lemoine_carry$(EXT): lemoine_carry.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+orbit_hunt$(EXT): orbit_hunt.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
 
 baseline$(EXT): baseline.cpp
