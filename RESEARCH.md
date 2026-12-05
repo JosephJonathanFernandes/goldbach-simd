@@ -28,7 +28,7 @@ While standard Goldbach has been verified to $4 \times 10^{18}$, systematic dete
 Because twin primes have density $O(1/\ln^2 n)$, twin-prime Goldbach pairs have density $O(n / \ln^4 n)$ — orders of magnitude sparser than ordinary Goldbach pairs. Our engine extracts the twin-prime bitmap $T$ from the sieved prime bitmap $B$ in one bit-parallel pass:
 
 $$
-T[i] = B[i] \mathbin{\&} \bigl(B[i-1] \mathbin{\vert} B[i+1]\bigr)
+T[i] = B[i] \& \bigl(B[i-1] \vert B[i+1]\bigr)
 $$
 
 and runs the same 4-prime fused AVX2 check over twin-prime witnesses.
@@ -51,19 +51,19 @@ and runs the same 4-prime fused AVX2 check over twin-prime witnesses.
 **Motivation:** In binary ripple-carry adders, by Kummer's theorem (base 2), the exact number of binary carries generated when adding two integers $p$ and $q$ is:
 
 $$
-\operatorname{carries}(p, q) = \operatorname{popcount}(p) + \operatorname{popcount}(q) - \operatorname{popcount}(p + q)
+\mathrm{carries}(p, q) = \mathrm{popcount}(p) + \mathrm{popcount}(q) - \mathrm{popcount}(p + q)
 $$
 
-For any even $n \ge 6$ and odd primes $p + q = n$, the LSB `1 + 1` carry must propagate through all $v_2(n) = \operatorname{ctz}(n)$ trailing zero bits of $n$, giving a universal hardware lower bound:
+For any even $n \ge 6$ and odd primes $p + q = n$, the LSB `1 + 1` carry must propagate through all $v_2(n) = \mathrm{ctz}(n)$ trailing zero bits of $n$, giving a universal hardware lower bound:
 
 $$
-\operatorname{carries}(p, q) \ge v_2(n)
+\mathrm{carries}(p, q) \ge v_2(n)
 $$
 
 We define the **Goldbach Carry Excess**:
 
 $$
-\Delta_c(n) = \min_{\substack{p + q = n \\ p, q \text{ odd prime}}} \operatorname{carries}(p, q) - v_2(n) \ge 0
+\Delta_c(n) = \min_{\substack{p + q = n \\ p, q \text{ odd prime}}} \mathrm{carries}(p, q) - v_2(n) \ge 0
 $$
 
 When $\Delta_c(n) = 0$, $n$ admits a **carry-optimal Goldbach partition** with zero carry propagation above its lowest set bit.
@@ -88,7 +88,7 @@ When $\Delta_c(n) = 0$, $n$ admits a **carry-optimal Goldbach partition** with z
 | `15` | 286 | 0.00006% | **2.09** |
 
 3. **Non-Monotonic Popcount Phase Transition & Worst-Case Structure:**
-   - The zero-excess failure rate rises from `20.69%` at $\operatorname{popcount}(n) = 2$ to a sharp peak of `41.19%` at $\operatorname{popcount}(n) = 7$, then collapses monotonically to `0.00000%` for $\operatorname{popcount}(n) \ge 25$ (0 failures out of 10,686 numbers).
+   - The zero-excess failure rate rises from `20.69%` at $\mathrm{popcount}(n) = 2$ to a sharp peak of `41.19%` at $\mathrm{popcount}(n) = 7$, then collapses monotonically to `0.00000%` for $\mathrm{popcount}(n) \ge 25$ (0 failures out of 10,686 numbers).
    - **Maximum observed** $\Delta_c = 21$ first occurs at `n = 805,306,372 = 0x30000004 = 110000000000000000000000000100_2`.
    - **Mechanism:** Subtracting any small prime $p$ from a number containing a long zero-run immediately above its lowest `1`-bit forces a borrow cascade across the entire zero-run (`000...0` → `111...1`), creating $\Omega(\text{run length})$ carries on re-addition. Since a random zero-run of length $k$ occurs with probability $2^{-k}$, this explains both the $2^{-\Delta_c}$ exponential tail and why high-popcount integers (which lack long zero-runs) almost universally satisfy $\Delta_c(n) = 0$.
 
@@ -96,24 +96,24 @@ When $\Delta_c(n) = 0$, $n$ admits a **carry-optimal Goldbach partition** with z
 
 ### Exact Global Carry-Optimal Goldbach Theorem & Census ($N = 10^8$, [`carry_exact.cpp`](carry_exact.cpp))
 
-To separate small-witness artifacts from true global structure, we proved an **exact bit-level characterization** of global carry-optimality $\Delta_c^*(n) = \min_{p + q = n} \operatorname{carries}(p, q) - v_2(n) = 0$ over **all** odd primes $p \le n/2$:
+To separate small-witness artifacts from true global structure, we proved an **exact bit-level characterization** of global carry-optimality $\Delta_c^*(n) = \min_{p + q = n} \mathrm{carries}(p, q) - v_2(n) = 0$ over **all** odd primes $p \le n/2$:
 
-**Theorem 1 (Exact Submask Characterization):** Let $n \ge 6$ be even and $M = n - 2$. An odd pair $(p, q)$ with $p + q = n$ achieves $\operatorname{carries}(p, q) = v_2(n)$ if and only if
+**Theorem 1 (Exact Submask Characterization):** Let $n \ge 6$ be even and $M = n - 2$. An odd pair $(p, q)$ with $p + q = n$ achieves $\mathrm{carries}(p, q) = v_2(n)$ if and only if
 
 $$
-p = 1 \mathbin{\vert} s, \qquad q = 1 \mathbin{\vert} (M \oplus s)
+p = 1 \vert s, \qquad q = 1 \vert (M \oplus s)
 $$
 
 for some binary submask $s \subseteq M$ ($0 < s < M$).
 
 **Immediate Corollaries (Infinite Exception Families):**
-- If $w = \operatorname{popcount}(n - 2) = 1$ (i.e. $n = 2^a + 2$, $a \ge 2$), there are $2^{w-1} - 1 = 0$ valid submask pairs with $p, q > 1$, so $\Delta_c^*(2^a + 2) \ge 1$ unconditionally for all $a \ge 2$.
+- If $w = \mathrm{popcount}(n - 2) = 1$ (i.e. $n = 2^a + 2$, $a \ge 2$), there are $2^{w-1} - 1 = 0$ valid submask pairs with $p, q > 1$, so $\Delta_c^*(2^a + 2) \ge 1$ unconditionally for all $a \ge 2$.
 - If $w = 2$ and $n = 2^a + 2^b + 2$ ($a > b \ge 2$), the **only** valid pair is $(2^b + 1, 2^a + 1)$, so $\Delta_c^*(n) = 0$ iff both are **Fermat primes**.
 
 **Theorem 2 (Sharpened Symmetric Covering — Infinite Exceptions for Every Weight $w \ge 1$ & $(1 - o(1))\ln\ln N$ Lower Bound):**
-For **every** integer $w \ge 1$, let $L_w^* = \operatorname{lcm}\{\operatorname{ord}_\ell(2) : \ell \text{ prime},\; 3 \le \ell \le 2\lfloor w/2 \rfloor + 1\}$. Then for any $1 \le k_1 < \dots < k_w$ with $2^{k_1 L_w^* + 1} > 2\lfloor w/2 \rfloor + 1$, the integer $n = 2 + \sum_{i=1}^w 2^{k_i L_w^* + 1}$ has $\operatorname{popcount}(n - 2) = w$ and $\Delta_c^*(n) \ge 1$: for every proper submask $s$ of weight $r \in \{1, \dots, w-1\}$, symmetry gives $r' = \min(r, w - r) \le \lfloor w/2 \rfloor$, so any odd prime $\ell \mid (2r' + 1)$ satisfies $\ell \le 2\lfloor w/2 \rfloor + 1$ and $2^{k_i L_w^* + 1} \equiv 2 \pmod \ell$, forcing at least one of $p = 1 + s$ or $q = 1 + (n - 2 - s)$ to be divisible by $\ell$ and strictly $> \ell$.
+For **every** integer $w \ge 1$, let $L_w^* = \mathrm{lcm}\{\mathrm{ord}_\ell(2) : \ell \text{ prime},\; 3 \le \ell \le 2\lfloor w/2 \rfloor + 1\}$. Then for any $1 \le k_1 < \dots < k_w$ with $2^{k_1 L_w^* + 1} > 2\lfloor w/2 \rfloor + 1$, the integer $n = 2 + \sum_{i=1}^w 2^{k_i L_w^* + 1}$ has $\mathrm{popcount}(n - 2) = w$ and $\Delta_c^*(n) \ge 1$: for every proper submask $s$ of weight $r \in \{1, \dots, w-1\}$, symmetry gives $r' = \min(r, w - r) \le \lfloor w/2 \rfloor$, so any odd prime $\ell \mid (2r' + 1)$ satisfies $\ell \le 2\lfloor w/2 \rfloor + 1$ and $2^{k_i L_w^* + 1} \equiv 2 \pmod \ell$, forcing at least one of $p = 1 + s$ or $q = 1 + (n - 2 - s)$ to be divisible by $\ell$ and strictly $> \ell$.
 
-Since every prime power $q^a \parallel L_w^*$ satisfies $q^a \le \ell - 1 \le w$, we have $L_w^* \mid \operatorname{lcm}(1, \dots, w) = e^{\psi(w)} = e^{(1 + o(1))w}$, bracketing $W_{\max}(N) = \max\{\operatorname{popcount}(n - 2) : n \le N,\; \Delta_c^*(n) > 0\}$ unconditionally within a factor of $2.89$:
+Since every prime power $q^a \parallel L_w^*$ satisfies $q^a \le \ell - 1 \le w$, we have $L_w^* \mid \mathrm{lcm}(1, \dots, w) = e^{\psi(w)} = e^{(1 + o(1))w}$, bracketing $W_{\max}(N) = \max\{\mathrm{popcount}(n - 2) : n \le N,\; \Delta_c^*(n) > 0\}$ unconditionally within a factor of $2.89$:
 
 $$
 \bigl(1 - o(1)\bigr)\ln \ln N \;\le\; W_{\max}(N) \;\overset{\text{conj.}}{\le}\; \Bigl(\frac{2}{\ln 2} + o(1)\Bigr)\ln \ln N \approx 2.8854\ln\ln N.
@@ -125,9 +125,9 @@ Using exact increasing submask enumeration (`s = (s - M_lo) & M_lo`) and full pr
 
 - **98.9796%** of all even integers up to $10^8$ are globally carry-optimal ($\Delta_c^*(n) = 0$).
 - **Unique Global Maximum up to $10^8$:** $\Delta_c^*(n) = 9$ at `n = 8,388,610 = 2^23 + 2 = 0x800002` (only 1 number reaches 9; only 8 reach 8; 21 reach 7).
-- **Razor-Sharp Binary Weight Phase Transition** ($w = \operatorname{popcount}(n - 2)$):
+- **Razor-Sharp Binary Weight Phase Transition** ($w = \mathrm{popcount}(n - 2)$):
 
-| $w = \operatorname{popcount}(n - 2)$ | Global Exceptions ($\Delta_c^* > 0$) | Total Evens | Failure Rate | Largest Exception $\le 10^8$ |
+| $w = \mathrm{popcount}(n - 2)$ | Global Exceptions ($\Delta_c^* > 0$) | Total Evens | Failure Rate | Largest Exception $\le 10^8$ |
 |---:|---:|---:|---:|---:|
 | `1` | 25 | 25 | **100.00000%** | `67,108,866` ($2^{26}+2$) |
 | `2` | 314 | 324 | 96.91358% | `83,886,082` |
@@ -139,7 +139,7 @@ Using exact increasing submask enumeration (`s = (s - M_lo) & M_lo`) and full pr
 | `11` | **22** | 6,415,036 | **0.00034%** | `96,112,802` |
 | **`12..25`** | **`0`** | **33,893,497** | **`0.00000%`** | *(none)* |
 
-**Conjecture (Weighted Carry-Optimal Goldbach):** For all sufficiently large even integers $n$ with binary weight $w = \operatorname{popcount}(n - 2) > 2 \log_2 \ln n + C$, there exists a carry-optimal Goldbach partition $n = p + q$ achieving $\operatorname{carries}(p, q) = v_2(n)$. Because a typical integer $\le N$ has $w \approx \frac{1}{2}\log_2 N \gg 2\log_2 \ln N$, **asymptotically 100% (density 1) of all even integers are carry-optimal Goldbach numbers**.
+**Conjecture (Weighted Carry-Optimal Goldbach):** For all sufficiently large even integers $n$ with binary weight $w = \mathrm{popcount}(n - 2) > 2 \log_2 \ln n + C$, there exists a carry-optimal Goldbach partition $n = p + q$ achieving $\mathrm{carries}(p, q) = v_2(n)$. Because a typical integer $\le N$ has $w \approx \frac{1}{2}\log_2 N \gg 2\log_2 \ln N$, **asymptotically 100% (density 1) of all even integers are carry-optimal Goldbach numbers**.
 
 #### 10× Expansion: Exact Submask Census to $N = 10^9$ (`carry_exact 1e9 12 zero`, 18.67 s on 12T)
 
@@ -157,7 +157,7 @@ Using fast `--zero-only` submask enumeration, we verified all **499,999,998 even
 
 #### New Integer Sequence $a(w) = n_{\min}(w)$ ($w = 1 \dots 13$) & Beyond-$2^{32}$ Gosper Hunt ([`gosper_hunt.cpp`](gosper_hunt.cpp))
 
-Define $a(w) = n_{\min}(w)$ as the smallest even integer $n \ge 6$ with binary weight $\operatorname{popcount}(n - 2) = w$ that admits **no** carry-optimal Goldbach partition ($\Delta_c^*(n) > 0$). Using parallel colexicographic unranking + Gosper's hack (`gosper_hunt.cpp`) and independent verification (`scripts/verify_nmin.py`), we computed the exact first **13 terms** — pushing past $2^{32}$ to find $n_{\min}(13)$:
+Define $a(w) = n_{\min}(w)$ as the smallest even integer $n \ge 6$ with binary weight $\mathrm{popcount}(n - 2) = w$ that admits **no** carry-optimal Goldbach partition ($\Delta_c^*(n) > 0$). Using parallel colexicographic unranking + Gosper's hack (`gosper_hunt.cpp`) and independent verification (`scripts/verify_nmin.py`), we computed the exact first **13 terms** — pushing past $2^{32}$ to find $n_{\min}(13)$:
 
 ```text
 6, 12, 52, 62, 188, 1448, 5342, 14992, 105274, 689072, 21852554, 743309774, 4706638234
@@ -182,14 +182,14 @@ Define $a(w) = n_{\min}(w)$ as the smallest even integer $n \ge 6$ with binary w
 
 #### Generalization: Carry-Optimal Lemoine Partitions ($n = p + 2q$, [`lemoine_carry.cpp`](lemoine_carry.cpp))
 
-For odd $n \ge 7$, $2q = q \ll 1$ has bit 0 clear while $p$ is odd, so $\operatorname{carries}(p, 2q) = \operatorname{popcount}(p) + \operatorname{popcount}(q) - \operatorname{popcount}(n) \ge 0$, with equality iff $p \mathbin{\&} 2q = 0$ (i.e. $t = 2q \subseteq n - 1$ with $q = t/2$ and $p = 1 \mathbin{\vert} ((n - 1) \oplus t)$ both prime).
+For odd $n \ge 7$, $2q = q \ll 1$ has bit 0 clear while $p$ is odd, so $\mathrm{carries}(p, 2q) = \mathrm{popcount}(p) + \mathrm{popcount}(q) - \mathrm{popcount}(n) \ge 0$, with equality iff $p \& 2q = 0$ (i.e. $t = 2q \subseteq n - 1$ with $q = t/2$ and $p = 1 \vert ((n - 1) \oplus t)$ both prime).
 
 - **Exact Mod-8 Dichotomy ($N = 10^8$, 50M odd integers, 7.60 s):**
   - $n \equiv 1 \pmod 8$: **100.00000% fail** (proved: every non-zero submask $t \subseteq n - 1$ is $\equiv 0 \pmod 8$, forcing $q = t/2 \ge 4$ even!).
   - $n \equiv 5 \pmod 8$: **88.48024% fail** (proved: only $t = 4, q = 2$ is possible, so zero-carry holds iff $n - 4$ is prime).
   - $n \equiv 3 \pmod 8$: **0.85117% fail** (`106,396 / 12,499,999`); $n \equiv 7 \pmod 8$: **0.16010% fail** (`20,012 / 12,500,000`, 5.3× lower because $q = 2$ is also available).
 - **Covering Theorem for $n \equiv 3 \pmod 4$:** Verified for all $w = 3 \dots 24$ (`./lemoine_carry theorem`), proving infinitely many exceptions of every weight $w \ge 2$ (e.g. $w = 3$: `43 = 0x2B`, $w = 4$: `8739 = 0x2223`, $w = 6$: `2,236,963 = 0x222223`).
-- **New Minimal-Exception Sequence** $b(w)$ ($n \equiv 3 \pmod 4$, $w = \operatorname{popcount}(n - 1) = 2 \dots 11$, zero exceptions for $w \ge 12$ below $10^8$ across 18.46M integers):
+- **New Minimal-Exception Sequence** $b(w)$ ($n \equiv 3 \pmod 4$, $w = \mathrm{popcount}(n - 1) = 2 \dots 11$, zero exceptions for $w \ge 12$ below $10^8$ across 18.46M integers):
 
 ```text
 11, 43, 59, 619, 1147, 1847, 42551, 112939, 1241231, 28644883
