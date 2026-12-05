@@ -18,22 +18,22 @@ High-throughput C++ Goldbach conjecture verifier using a cache-blocked segmented
 
 | $N$ | Baseline (`baseline.cpp`) | `goldbach.cpp` (12T) | Throughput | Largest min $p$ ($n = p + q$) | $\pi(N)$ |
 |---:|---:|---:|---:|---|---:|
-| $10^8$ | 2.315 s | **0.093 s** | 539 M evens/s | `1093` ($60{,}119{,}912$) | `5,761,455` |
-| $10^9$ | 27.261 s | **~0.14 s** (0.757 s 1T) | — | `1789` ($721{,}013{,}438$) | `50,847,534` |
-| $10^{10}$ | *(1.25 GB RAM)* | **1.154 s** | **4.33 B evens/s** | `1877` ($7{,}473{,}202{,}036$) | `455,052,511` |
-| $10^{11}$ | *(12.5 GB RAM)* | **13.827 s** | **3.62 B evens/s** | `2803` ($35{,}884{,}080{,}836$) | `4,118,054,813` |
-| $10^{12}$ | *(125 GB RAM)* | **200.813 s** | **2.49 B evens/s** | `3457` ($599{,}533{,}546{,}358$) | `37,607,912,018` |
+| $10^8$ | 2.315 s | **0.093 s** | 539 M evens/s | `1093` (60,119,912) | `5,761,455` |
+| $10^9$ | 27.261 s | **~0.14 s** (0.757 s 1T) | — | `1789` (721,013,438) | `50,847,534` |
+| $10^{10}$ | *(1.25 GB RAM)* | **1.154 s** | **4.33 B evens/s** | `1877` (7,473,202,036) | `455,052,511` |
+| $10^{11}$ | *(12.5 GB RAM)* | **13.827 s** | **3.62 B evens/s** | `2803` (35,884,080,836) | `4,118,054,813` |
+| $10^{12}$ | *(125 GB RAM)* | **200.813 s** | **2.49 B evens/s** | `3457` (599,533,546,358) | `37,607,912,018` |
 
 ![Benchmark Scaling](figures/benchmark_scaling.png)
 
-## Research Frontiers (`research_suite.cpp`, `carry_exact.cpp`)
+## Research Frontiers (`research_suite.cpp`, `carry_exact.cpp`, `gosper_hunt.cpp`)
 
-Beyond standard Goldbach verification, [`research_suite.cpp`](research_suite.cpp), [`carry_exact.cpp`](carry_exact.cpp), and [`gosper_hunt.cpp`](gosper_hunt.cpp) apply our CPU AVX2 sieve engine to four computational number theory & CS frontiers — full results in **[`RESEARCH.md`](RESEARCH.md)**, **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)**, and the arXiv-ready LaTeX preprint **[`paper/carry_optimal_goldbach.tex`](paper/carry_optimal_goldbach.tex)**:
+Beyond standard Goldbach verification, [`research_suite.cpp`](research_suite.cpp), [`carry_exact.cpp`](carry_exact.cpp), [`gosper_hunt.cpp`](gosper_hunt.cpp), [`lemoine_carry.cpp`](lemoine_carry.cpp), and [`orbit_hunt.cpp`](orbit_hunt.cpp) apply our CPU AVX2 sieve engine to four computational number theory & CS frontiers — full results in **[`RESEARCH.md`](RESEARCH.md)**, **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)**, and the arXiv-ready LaTeX preprint **[`paper/carry_optimal_goldbach.tex`](paper/carry_optimal_goldbach.tex)**:
 
-1. **Lemoine's Conjecture ($n = p + 2q$) to $10^{12}$:** verified all 500 billion odd numbers up to $10^{12}+1$ in **277.8 s** (100× past the standard $10^{10}$ literature milestone), maximal minimal $q = 3079$ at $n = 853{,}036{,}242{,}229$.
-2. **Twin-Prime Goldbach to $10^{11}$:** verified all 50 billion evens in **413.3 s** (0 fallbacks) — still exactly **34 exceptions** total, largest exception `4208`, maximal minimal twin-prime witness **`414,769`** at $n = 35{,}984{,}652{,}098$.
-3. **Carry-Optimal Goldbach & Lemoine Theory ($10^{11}$ + Sharpened Theorems + 3 OEIS Sequences):** proved exact submask characterizations and covering theorems for both Goldbach and Lemoine ([`carry_exact.cpp`](carry_exact.cpp), [`lemoine_carry.cpp`](lemoine_carry.cpp)), bracketing $W_{\max}(N) \in [(1-o(1))\ln\ln N,\; (\frac{2}{\ln 2}+o(1))\ln\ln N]$, computed $a(1)\dots a(13)$ (`a(13) = 4,706,638,234 = 0x11889999A`), bracketed **`10^11 < a(14) <= 27,047,582,238,874 (0x18998188089A)`** ([`orbit_hunt.cpp`](orbit_hunt.cpp)), and mapped Lemoine $b(2)\dots b(11)$.
-4. **Information Theory of $p_{\min}(n)$ ($10^{10}$):** measured $H(p_{\min}) = 4.8616\text{ bits}$, super-mod-6 lag-1 mutual information $I = 1.5872\text{ bits} > \log_2 3$ (twin-prime witness propagation), and a Chebyshev witness inversion where `p = 31` beats `p = 29`.
+1. **Lemoine's Conjecture** ($n = p + 2q$) **to** $10^{12}$: verified all 500 billion odd numbers up to $10^{12}+1$ in **277.8 s** (100× past the standard $10^{10}$ literature milestone), maximal minimal $q = 3079$ at `n = 853,036,242,229`.
+2. **Twin-Prime Goldbach to** $10^{11}$: verified all 50 billion evens in **413.3 s** (0 fallbacks) — still exactly **34 exceptions** total, largest exception `4208`, maximal minimal twin-prime witness **`414,769`** at `n = 35,984,652,098`.
+3. **Carry-Optimal Goldbach & Lemoine Theory** ($10^{11}$ + Sharpened Theorems + 3 OEIS Sequences): proved exact submask characterizations and covering theorems for both Goldbach and Lemoine ([`carry_exact.cpp`](carry_exact.cpp), [`lemoine_carry.cpp`](lemoine_carry.cpp)), bracketing $W_{\max}(N) \in [(1-o(1))\ln\ln N,\; (\frac{2}{\ln 2}+o(1))\ln\ln N]$, computed $a(1) \dots a(13)$ (`a(13) = 4,706,638,234 = 0x11889999A`), bracketed $10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874$ (`0x18998188089A`) via [`orbit_hunt.cpp`](orbit_hunt.cpp), and mapped Lemoine $b(2) \dots b(11)$.
+4. **Information Theory of** $p_{\min}(n)$ ($10^{10}$): measured $H(p_{\min}) = 4.8616\text{ bits}$, super-mod-6 lag-1 mutual information $I = 1.5872\text{ bits} > \log_2 3$ (twin-prime witness propagation), and a Chebyshev witness inversion where `p = 31` beats `p = 29`.
 
 ## Build & Run
 
