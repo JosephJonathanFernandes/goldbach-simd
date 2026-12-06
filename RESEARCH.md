@@ -178,7 +178,25 @@ Define $a(w) = n_{\min}(w)$ as the smallest even integer $n \ge 6$ with binary w
 | `11` | `21,852,554` | `0x14D718A` | 25 | `0x14D7188` |
 | `12` | `743,309,774` | `0x2C4E01CE` | 30 | Unique $w=12$ exception $\le 10^9$ (found in **2.15 s** via hybrid Sieve+Gosper) |
 | **`13`** | **`4,706,638,234`** | **`0x11889999A`** | **33** | Found in **14.77 s** (11.5× speedup): all 13 bits of `n - 2 = 0x118899998` lie at $\equiv 0, 3 \pmod 4$! |
-| **`14`** | $10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874$ | `0x18998188089A` | `37..45` | Lower bound $> 10^{11}$ proved exhaustively; upper bound found in `mod 4 {0,3}` via [`orbit_hunt.cpp`](orbit_hunt.cpp) and verified in Python! |
+| **`14`** | $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874$ | `0x18998188089A` | `38..45` | Lower bound $> 150{,}005{,}088{,}256$ proved exhaustively via `gosper_hunt --range` sharding; upper bound found in `mod 4 {0,3}` via [`orbit_hunt.cpp`](orbit_hunt.cpp) and verified in Python! |
+
+#### Generalization to Arbitrary Base $b \ge 2$ ([`base_b_carry.cpp`](base_b_carry.cpp))
+
+By Kummer's theorem in arbitrary base $b \ge 2$, $\mathrm{carries}_b(p, q) = (s_b(p) + s_b(q) - s_b(p+q)) / (b - 1)$, where $s_b(x)$ is the base-$b$ digit sum. For all primes $p, q > b$ with $p + q = n$ ($M = n - 2$), $\mathrm{carries}_b(p, q) \ge c_{\min,b}(n) = (2 + s_b(M) - s_b(n))/(b - 1)$, with equality **if and only if** $p = 1 + s$ and $q = 1 + (M - s)$ for a base-$b$ sub-digit vector $s \preceq_b M$ (every digit $s_i \le M_i$).
+
+- **Universal Base-$b$ Covering Theorem** (`./base_b_carry theorem`, verified for $b \in \{2, 3, 4, 6, 8, 10, 16\}$): Letting $L_{b,w}^* = \mathrm{lcm}\{\mathrm{ord}_\ell(b) : \ell \text{ prime},\; \ell \nmid b,\; 3 \le \ell \le b\lfloor w/2 \rfloor + 1\}$, every $n = 2 + \sum_{i=1}^w b^{k_i L_{b,w}^* + 1}$ with $b^{k_1 L_{b,w}^* + 1} > b\lfloor w/2 \rfloor + 1$ has digit sum $s_b(n-2) = w$ and admits no carry-optimal prime pair $p, q > b$, proving unconditionally:
+
+$$
+W_{\max}^{(b)}(N) \ge \left(\frac{2}{b} - o(1)\right)\ln\ln N.
+$$
+
+- **Universal Sub-Digit Volume Phase Transition** ($N = 5 \times 10^6$, 2,499,998 evens): Across bases $b \in \{3, 4, 10\}$, the carry-optimal failure rate collapses cleanly as a function of the sub-digit volume $D_b(n - 2) = \prod_i (d_i + 1)$ (generalizing $2^w$ in binary):
+
+| Base $b$ | Carry-Optimal ($\le 5 \times 10^6$) | Exceptions | Max Failing $D_b$ | Zero-Failure Threshold | Runtime |
+|---:|---:|---:|---|---|---:|
+| `3` | **98.94176%** | 26,456 | `1,728` (`n = 2,346,034`) | $\lfloor \log_2 D_3 \rfloor \ge 11$ (0 / 1.59M) | 1.56 s |
+| `4` | **98.88044%** | 27,989 | `1,536` (`n = 3,936,628`) | $\lfloor \log_2 D_4 \rfloor \ge 11$ (0 / 1.72M) | 1.56 s |
+| `10` | **99.78600%** | 5,350 | `2,700` (`n = 1,908,206`) | $\lfloor \log_2 D_{10} \rfloor \ge 12$ (0 / 2.01M) | 0.87 s |
 
 #### Generalization: Carry-Optimal Lemoine Partitions ($n = p + 2q$, [`lemoine_carry.cpp`](lemoine_carry.cpp))
 

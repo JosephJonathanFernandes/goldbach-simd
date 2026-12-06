@@ -13,7 +13,9 @@
 //      L1/L2 bitmap lookups — eliminating 99.9%+ of 64-bit Miller-Rabin calls!
 //
 // Build: g++ -O3 -march=native -std=c++14 -Wall -Wno-format gosper_hunt.cpp -o gosper_hunt
-// Usage: gosper_hunt [max_w] [max_N] [threads] [min_w]
+// Usage:
+//   gosper_hunt [max_w] [max_N] [threads] [min_w]
+//   gosper_hunt --range LO HI <w> [threads] [ckpt_file]
 
 #define __USE_MINGW_ANSI_STDIO 1
 #include <algorithm>
@@ -24,6 +26,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 #include <vector>
 #if defined(__AVX2__)
 #  include <immintrin.h>
@@ -238,8 +241,10 @@ static u64 binom(int n, int k) {
 struct HuntJob {
     const SieveData* sd;
     int w;
+    u64 startChunk = 1;
     u64 maxChunk;
     std::atomic<u64> nextChunk{1};
+    std::atomic<u64> chunksDone{0};
     std::atomic<u64> bestM{~0ULL};
     std::atomic<u64> fallbacks{0};
 };
@@ -274,7 +279,10 @@ static void huntWorker(void* arg) {
             int need = targetW - pop64(c);
             if (need >= 0 && need <= 22) { anyValid = true; break; }
         }
-        if (!anyValid) continue;
+        if (!anyValid) {
+            job->chunksDone.fetch_add(nBatch, std::memory_order_relaxed);
+            continue;
+        }
 
         const u64 lo0 = cStart * SEG_SPAN;
         const u64 W0 = lo0 - PMAX_SUB;
@@ -443,12 +451,88 @@ static void huntWorker(void* arg) {
                 }
                 if (idx + 1 < nCombs) comb = gosperNext(comb);
             }
+            job->chunksDone.fetch_add(1, std::memory_order_relaxed);
         }
     }
 }
 
+static u64 parseU64(const char* s) {
+    bool sci = false;
+    for (const char* p = s; *p; ++p) if (*p == 'e' || *p == 'E' || *p == '.') { sci = true; break; }
+    if (!sci) return (u64)std::strtoull(s, nullptr, 10);
+    return (u64)std::llround(std::strtod(s, nullptr));
+}
+
 int main(int argc, char** argv) {
     using Clock = std::chrono::steady_clock;
+
+    // --range LO HI <w> [threads] [ckpt_file] : distributed shard mode for a(14)+
+    if (argc >= 5 && std::strcmp(argv[1], "--range") == 0) {
+        u64 loN = parseU64(argv[2]);
+        u64 hiN = parseU64(argv[3]);
+        int w = std::atoi(argv[4]);
+        unsigned T = argc > 5 ? (unsigned)std::atoi(argv[5]) : gb::hardwareThreads();
+        std::string ckpt = argc > 6 ? argv[6] : "";
+        if (T == 0) T = 1;
+        if (loN < SEG_SPAN) loN = SEG_SPAN;
+        if (hiN <= loN) { std::printf("Empty range.\n"); return 0; }
+
+        u64 c0 = loN / SEG_SPAN;
+        u64 c1 = hiN / SEG_SPAN;
+        if (!ckpt.empty()) {
+            FILE* f = std::fopen(ckpt.c_str(), "r");
+            if (f) {
+                unsigned long long rLo = 0, rHi = 0, rC = 0; int rW = 0;
+                if (std::fscanf(f, "%llu %llu %d %llu", &rLo, &rHi, &rW, &rC) == 4 &&
+                    rLo == loN && rHi == hiN && rW == w && rC > c0 && rC <= c1) {
+                    c0 = rC;
+                    std::printf("Resumed shard from '%s' at chunk %llu / %llu\n",
+                                ckpt.c_str(), (unsigned long long)c0, (unsigned long long)c1);
+                }
+                std::fclose(f);
+            }
+        }
+
+        auto t0 = Clock::now();
+        SieveData sd;
+        initSieveData(sd, (c1 + 2) * SEG_SPAN);
+        HuntJob job;
+        job.sd = &sd;
+        job.w = w;
+        job.startChunk = c0;
+        job.maxChunk = c1;
+        job.nextChunk.store(c0);
+
+        std::vector<gb::Thread> pool;
+        pool.reserve(T);
+        for (unsigned t = 0; t < T; ++t) pool.emplace_back(huntWorker, (void*)&job);
+        for (auto& th : pool) th.join();
+
+        double secs = std::chrono::duration<double>(Clock::now() - t0).count();
+        u64 bestM = job.bestM.load();
+        if (!ckpt.empty()) {
+            FILE* f = std::fopen(ckpt.c_str(), "w");
+            if (f) {
+                std::fprintf(f, "%llu %llu %d %llu\n", (unsigned long long)loN,
+                             (unsigned long long)hiN, w, (unsigned long long)(c1 + 1));
+                std::fclose(f);
+            }
+        }
+        std::printf("=== gosper_hunt --range [%llu, %llu] | w = %d | threads = %u | %.2f s ===\n",
+                    (unsigned long long)(c0 * SEG_SPAN), (unsigned long long)((c1 + 1) * SEG_SPAN),
+                    w, T, secs);
+        std::printf("  fallbacks : %llu\n", (unsigned long long)job.fallbacks.load());
+        if (bestM != ~0ULL) {
+            u64 n = bestM + 2;
+            std::printf("  EXCEPTION FOUND: n = %llu (0x%llX, %d bits)\n",
+                        (unsigned long long)n, (unsigned long long)n, 64 - clz64(n));
+        } else {
+            std::printf("  RESULT: 0 exceptions of weight w=%d in [%llu, %llu]!\n",
+                        w, (unsigned long long)(c0 * SEG_SPAN), (unsigned long long)((c1 + 1) * SEG_SPAN));
+        }
+        return 0;
+    }
+
     int maxW = argc > 1 ? std::atoi(argv[1]) : 13;
     u64 maxN = argc > 2 ? (u64)std::llround(std::strtod(argv[2], nullptr)) : (1ULL << 36);
     unsigned T = argc > 3 ? (unsigned)std::atoi(argv[3]) : gb::hardwareThreads();

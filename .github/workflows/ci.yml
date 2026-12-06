@@ -23,6 +23,7 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread gosper_hunt.cpp -o gosper_hunt
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread lemoine_carry.cpp -o lemoine_carry
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread orbit_hunt.cpp -o orbit_hunt
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread base_b_carry.cpp -o base_b_carry
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
 
       - name: Build (Windows)
@@ -33,6 +34,7 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread gosper_hunt.cpp -o gosper_hunt.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread lemoine_carry.cpp -o lemoine_carry.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread orbit_hunt.cpp -o orbit_hunt.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread base_b_carry.cpp -o base_b_carry.exe
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline.exe
 
       - name: Verify edge cases and pi(N) self-check (Linux)
@@ -48,6 +50,7 @@ jobs:
           ./goldbach --range 100000000000000 100000010000000 4
           ./carry_exact --theorem2
           ./lemoine_carry theorem
+          ./base_b_carry theorem
           ./gosper_hunt 11 5e7 4
           python3 scripts/verify_nmin.py
           ./baseline 1e6
@@ -66,6 +69,7 @@ jobs:
           ./goldbach.exe --range 100000000000000 100000010000000 4
           ./carry_exact.exe --theorem2
           ./lemoine_carry.exe theorem
+          ./base_b_carry.exe theorem
           ./gosper_hunt.exe 11 5e7 4
           python scripts/verify_nmin.py
           ./baseline.exe 1e6

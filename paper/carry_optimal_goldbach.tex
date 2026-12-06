@@ -112,10 +112,45 @@ To locate higher-weight exceptions beyond $2^{32}$, we built a hybrid AVX2 segme
 \[
 6,\; 12,\; 52,\; 62,\; 188,\; 1448,\; 5342,\; 14992,\; 105274,\; 689072,\; 21852554,\; 743309774,\; \mathbf{4706638234},
 \]
-with $10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874 = \texttt{0x18998188089A}$ (found in the $\bmod\text{-}4\ \{0,3\}$ orbit family and verified independently). Notably, both $a(13) - 2 = \texttt{0x118899998}$ and our $a(14)$ upper bound $\texttt{0x189981880898}$ have all set bits at positions $\equiv 0$ or $3 \pmod 4$ ($2^e \equiv 1, 8 \pmod{15}$).
+with $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874 = \texttt{0x18998188089A}$ (lower bound extended to $150{,}005{,}088{,}256$ via distributed \texttt{gosper\_hunt --range} sharding with checkpointing; upper bound found in the $\bmod\text{-}4\ \{0,3\}$ orbit family and verified independently). Notably, both $a(13) - 2 = \texttt{0x118899998}$ and our $a(14)$ upper bound $\texttt{0x189981880898}$ have all set bits at positions $\equiv 0$ or $3 \pmod 4$ ($2^e \equiv 1, 8 \pmod{15}$).
 
 \subsection{Generalization: Carry-Optimal Lemoine Partitions ($n = p + 2q$)}
 For odd $n \ge 7$, $\operatorname{carries}(p, 2q) = \operatorname{pop}(p) + \operatorname{pop}(q) - \operatorname{pop}(n) \ge 0$ with equality iff $p \mathbin{\&} 2q = 0$, giving a sharp $\bmod\text{-}8$ dichotomy (\texttt{lemoine\_carry.cpp}, $N = 10^8$, $7.60\,\text{s}$): $n \equiv 1 \pmod 8$ fails unconditionally ($100\%$); $n \equiv 5 \pmod 8$ succeeds iff $n - 4$ is prime ($88.48\%$ fail); and $n \equiv 3, 7 \pmod 8$ exhibit the same binary-weight phase transition ($0.851\%$ and $0.160\%$ fail, $0$ exceptions for $w \ge 12$ below $10^8$), with minimal exceptions $b(2) \dots b(11) = 11, 43, 59, 619, 1147, 1847, 42551, 112939, 1241231, 28644883$ and an analogous covering theorem verified up to $w = 24$.
+
+\subsection{Universal Base-$b$ Carry-Optimal Goldbach Theory}
+Let $s_b(x) = \sum_i d_i$ denote the base-$b$ digit sum of $x = \sum_i d_i b^i$ ($0 \le d_i < b$), and write $s \preceq_b M$ if every base-$b$ digit of $s$ satisfies $s_i \le M_i$. By Kummer's theorem in arbitrary base $b \ge 2$, $\operatorname{carries}_b(p, q) = (s_b(p) + s_b(q) - s_b(p + q))/(b - 1)$.
+
+\begin{theorem}[Base-$b$ Sub-Digit Characterization and Covering Bound]
+\label{thm:baseb}
+Let $b \ge 2$ and let $n \ge 2b + 2$ be even, with $M = n - 2$. For all primes $p, q > b$ with $p + q = n$ (so $p_0, q_0 \ge 1$):
+\begin{enumerate}
+    \item $\operatorname{carries}_b(p, q) \ge c_{\min,b}(n) := \bigl(2 + s_b(M) - s_b(n)\bigr)/(b - 1)$, with equality if and only if $p = 1 + s$ and $q = 1 + (M - s)$ for a sub-digit vector $s \preceq_b M$ (and $s \equiv 0 \pmod 2$ when $b$ is odd).
+    \item For every digit-sum weight $w \ge 1$, letting $L_{b,w}^* = \operatorname{lcm}\{\operatorname{ord}_\ell(b) : \ell \text{ prime},\; \ell \nmid b,\; 3 \le \ell \le b\lfloor w/2 \rfloor + 1\}$, any $n = 2 + \sum_{i=1}^w b^{k_i L_{b,w}^* + 1}$ with $b^{k_1 L_{b,w}^* + 1} > b\lfloor w/2 \rfloor + 1$ has $s_b(n - 2) = w$ and admits no carry-optimal prime pair $p, q > b$. Consequently,
+    \[
+    W_{\max}^{(b)}(N) \ge \Bigl(\frac{2}{b} - o(1)\Bigr)\ln \ln N.
+    \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Writing $p = 1 + s$ and $q = 1 + t$ with $s + t = M$, we have $s_b(p) \ge 1 + s_b(s)$ and $s_b(q) \ge 1 + s_b(t)$ (equality when $p_0, q_0 \ge 1$ incur no carry from adding $1$), and $s_b(s) + s_b(t) \ge s_b(M)$ with equality iff $s + t$ generates zero base-$b$ carries, i.e., $s \preceq_b M$. For (2), any non-empty proper sub-digit vector of weight $r' = \min(r, w - r) \le \lfloor w/2 \rfloor$ yields a summand $u \equiv 1 + b r' \pmod \ell$ for every prime $\ell \nmid b$ dividing $1 + b r' \le b\lfloor w/2 \rfloor + 1$ (or $u$ even $> 2$ when $b$ and $r'$ are both odd). Since $L_{b,w}^* \mid \operatorname{lcm}(1, \dots, b\lfloor w/2 \rfloor)$, Chebyshev's estimate $\ln L_{b,w}^* \le (\frac{b}{2} + o(1))w$ gives $W_{\max}^{(b)}(N) \ge (\frac{2}{b} - o(1))\ln \ln N$.
+\end{proof}
+
+Verified exhaustively in \texttt{base\_b\_carry.cpp} for $b \in \{2, 3, 4, 6, 8, 10, 16\}$. Exact sub-digit censuses to $N = 5 \times 10^6$ ($2.5\text{M}$ evens) reveal the same universal phase transition governed by the sub-digit volume $D_b(n - 2) = \prod_i (d_i + 1)$ (which reduces to $2^w$ for $b = 2$):
+
+\begin{table}[h]
+\centering
+\caption{Exact Base-$b$ Carry-Optimal Goldbach Censuses ($N = 5 \times 10^6$, $2{,}499{,}998$ evens).}
+\begin{tabular}{rrrrl}
+\toprule
+Base $b$ & Carry-Optimal & Exceptions & Max Failing $D_b$ & Zero-Failure Threshold \\
+\midrule
+$3$  & $98.94176\%$ & $26{,}456$ & $1{,}728$ ($n = 2{,}346{,}034$) & $\lfloor \log_2 D_3 \rfloor \ge 11$ ($0 / 1.59\text{M}$) \\
+$4$  & $98.88044\%$ & $27{,}989$ & $1{,}536$ ($n = 3{,}936{,}628$) & $\lfloor \log_2 D_4 \rfloor \ge 11$ ($0 / 1.72\text{M}$) \\
+$10$ & $99.78600\%$ & $5{,}350$  & $2{,}700$ ($n = 1{,}908{,}206$) & $\lfloor \log_2 D_{10} \rfloor \ge 12$ ($0 / 2.01\text{M}$) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[h]
 \centering
