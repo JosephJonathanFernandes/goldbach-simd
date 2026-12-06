@@ -62,6 +62,46 @@ def has_zero_lemoine(n):
         s = (s - 1) & R
     return False
 
+def has_base_b_zero_excess(n, b):
+    M = n - 2
+    digits = []
+    tmp = M
+    while tmp > 0:
+        digits.append(tmp % b)
+        tmp //= b
+    # Recursive sub-digit enumeration s <=_b M with 0 < s <= M // 2
+    def dfs(pos, s, pw):
+        if pos == len(digits):
+            if s == 0 or s == M:
+                return False
+            p, q = 1 + s, 1 + (M - s)
+            return p <= q and is_prime(p) and is_prime(q)
+        for d in range(digits[pos] + 1):
+            ns = s + d * pw
+            if ns > M // 2:
+                break
+            if dfs(pos + 1, ns, pw * b):
+                return True
+        return False
+    return dfs(0, 0, 1)
+
+def digit_sum(x, b):
+    s = 0
+    while x > 0:
+        s += x % b
+        x //= b
+    return s
+
+BASE_B_CLAIMED = {
+    3: {2: 6, 4: 98, 6: 304, 8: 556, 10: 6004, 12: 44398, 14: 30412246},
+    4: {1: 6, 2: 70, 3: 14, 4: 132, 5: 52, 6: 62, 7: 1332, 8: 628,
+        9: 1592, 10: 39684, 11: 12688, 12: 138836, 13: 1983252, 14: 3164368, 15: 20132372},
+    10: {1: 12, 2: 1012, 3: 32, 4: 402, 5: 304, 6: 152, 7: 306, 8: 3502,
+         9: 128, 10: 1506, 11: 3010, 12: 806, 13: 906, 14: 20806, 15: 2708,
+         16: 46008, 17: 6508, 18: 40088, 19: 90606, 20: 8068, 21: 240098,
+         22: 909006, 23: 902086, 24: 1908206},
+}
+
 ok = True
 for w, n in CLAIMED.items():
     c1 = bin(n - 2).count("1") == w
@@ -89,5 +129,19 @@ for w, n in LEMOINE_B.items():
     status = "OK" if (c1 and c2) else "FAIL"
     ok &= status == "OK"
     print(f"Lemoine  b({w:2d})={n:>12d}  mod4=3&weight={c1}  no-zero-pair={c2}  {status}")
+
+for b, seq in BASE_B_CLAIMED.items():
+    for w, n in seq.items():
+        c1 = digit_sum(n - 2, b) == w
+        c2 = not has_base_b_zero_excess(n, b)
+        c3 = True
+        if n <= 50000:
+            for m in range(6, n, 2):
+                if digit_sum(m - 2, b) == w and not has_base_b_zero_excess(m, b):
+                    c3 = False
+                    break
+        status = "OK" if (c1 and c2 and c3) else "FAIL"
+        ok &= status == "OK"
+        print(f"Base-{b:<2d}  a_{b}({w:2d})={n:>10d}  dsum={c1}  no-zero-pair={c2}  minimal={c3 if n <= 50000 else 'n/a'}  {status}")
 
 sys.exit(0 if ok else 1)

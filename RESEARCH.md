@@ -178,7 +178,7 @@ Define $a(w) = n_{\min}(w)$ as the smallest even integer $n \ge 6$ with binary w
 | `11` | `21,852,554` | `0x14D718A` | 25 | `0x14D7188` |
 | `12` | `743,309,774` | `0x2C4E01CE` | 30 | Unique $w=12$ exception $\le 10^9$ (found in **2.15 s** via hybrid Sieve+Gosper) |
 | **`13`** | **`4,706,638,234`** | **`0x11889999A`** | **33** | Found in **14.77 s** (11.5× speedup): all 13 bits of `n - 2 = 0x118899998` lie at $\equiv 0, 3 \pmod 4$! |
-| **`14`** | $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874$ | `0x18998188089A` | `38..45` | Lower bound $> 150{,}005{,}088{,}256$ proved exhaustively via `gosper_hunt --range` sharding; upper bound found in `mod 4 {0,3}` via [`orbit_hunt.cpp`](orbit_hunt.cpp) and verified in Python! |
+| **`14`** | $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874$ | `0x18998188089A` | `38..45` | Lower bound $> 150{,}005{,}088{,}256$ proved exhaustively via `gosper_hunt --range` sharding; upper bound verified across 401 modular-orbit families (up to `mod 12`) in [`orbit_hunt.cpp`](orbit_hunt.cpp) and verified in Python! |
 
 #### Generalization to Arbitrary Base $b \ge 2$ ([`base_b_carry.cpp`](base_b_carry.cpp))
 
@@ -190,13 +190,20 @@ $$
 W_{\max}^{(b)}(N) \ge \left(\frac{2}{b} - o(1)\right)\ln\ln N.
 $$
 
-- **Universal Sub-Digit Volume Phase Transition** ($N = 5 \times 10^6$, 2,499,998 evens): Across bases $b \in \{3, 4, 10\}$, the carry-optimal failure rate collapses cleanly as a function of the sub-digit volume $D_b(n - 2) = \prod_i (d_i + 1)$ (generalizing $2^w$ in binary):
+- **Universal Sub-Digit Volume Phase Transition** ($N = 10^8$, 49,999,998 evens on 12 threads): Across bases $b \in \{2, 3, 4, 10\}$, the carry-optimal failure rate collapses along the same universal curve as a function of sub-digit volume $D_b(n - 2) = \prod_i (d_i + 1)$ (reducing to $2^w$ in binary):
 
-| Base $b$ | Carry-Optimal ($\le 5 \times 10^6$) | Exceptions | Max Failing $D_b$ | Zero-Failure Threshold | Runtime |
+| Base $b$ | Carry-Optimal ($\le 10^8$) | Exceptions | Max Failing $D_b$ | Zero-Failure Threshold | Runtime (12T) |
 |---:|---:|---:|---|---|---:|
-| `3` | **98.94176%** | 26,456 | `1,728` (`n = 2,346,034`) | $\lfloor \log_2 D_3 \rfloor \ge 11$ (0 / 1.59M) | 1.56 s |
-| `4` | **98.88044%** | 27,989 | `1,536` (`n = 3,936,628`) | $\lfloor \log_2 D_4 \rfloor \ge 11$ (0 / 1.72M) | 1.56 s |
-| `10` | **99.78600%** | 5,350 | `2,700` (`n = 1,908,206`) | $\lfloor \log_2 D_{10} \rfloor \ge 12$ (0 / 2.01M) | 0.87 s |
+| `3` | **99.73931%** | 130,344 | `3,888` (`n = 31,005,904`) | $\lfloor \log_2 D_3 \rfloor \ge 12$ (0 / 39.94M) | 8.19 s |
+| `4` | **99.69163%** | 154,187 | `3,456` (`n = 71,508,812`) | $\lfloor \log_2 D_4 \rfloor \ge 12$ (0 / 41.80M) | 7.98 s |
+| `10` | **99.95952%** | 20,242 | `4,800` (`n = 95,101,036`) | $\lfloor \log_2 D_{10} \rfloor \ge 13$ (0 / 46.01M) | 4.59 s |
+
+![Universal Base-b Phase Transition](figures/base_b_phase_transition.png)
+
+- **Minimal Base-$b$ Exception Sequences $a_b(w)$** (smallest exception of digit sum $w = s_b(n - 2)$, independently verified in [`scripts/verify_nmin.py`](scripts/verify_nmin.py)):
+  - **Base 3** ($w = 2, 4, \dots, 14$, since $M = n - 2$ is even $\implies s_3(M)$ even): `6, 98, 304, 556, 6004, 44398, 30412246`
+  - **Base 4** ($w = 1 \dots 15$): `6, 70, 14, 132, 52, 62, 1332, 628, 1592, 39684, 12688, 138836, 1983252, 3164368, 20132372`
+  - **Base 10** ($w = 1 \dots 24$): `12, 1012, 32, 402, 304, 152, 306, 3502, 128, 1506, 3010, 806, 906, 20806, 2708, 46008, 6508, 40088, 90606, 8068, 240098, 909006, 902086, 1908206` (plus $w = 26$: `74,000,908`; $w = 27$: `99,000,056`)
 
 #### Generalization: Carry-Optimal Lemoine Partitions ($n = p + 2q$, [`lemoine_carry.cpp`](lemoine_carry.cpp))
 

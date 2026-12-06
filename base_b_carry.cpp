@@ -14,8 +14,8 @@
 //   This yields W_max^{(b)}(N) >= (2/b - o(1)) ln ln N unconditionally for every base b >= 2!
 //
 // Usage:
-//   base_b_carry theorem [b]           verify Base-b covering theorem (default: b = 2,3,4,6,8,10,16)
-//   base_b_carry census <b> [N]        exact census of Base-b carry-optimal Goldbach in [6, N]
+//   base_b_carry theorem [b]                verify Base-b covering theorem (default: b = 2,3,4,6,8,10,16)
+//   base_b_carry census <b> [N] [threads]   exact census of Base-b carry-optimal Goldbach in [6, N]
 //
 // Build: g++ -O3 -march=native -std=c++14 -Wall -Wno-format base_b_carry.cpp -o base_b_carry
 
@@ -29,8 +29,43 @@
 #include <string>
 #include <vector>
 
+#if defined(_WIN32) && defined(__GNUC__) && !defined(_GLIBCXX_HAS_GTHREADS)
+#  define GB_WIN32_THREADS 1
+#  define WIN32_LEAN_AND_MEAN
+#  ifndef NOMINMAX
+#    define NOMINMAX
+#  endif
+#  include <windows.h>
+#  undef small
+#else
+#  include <thread>
+#endif
+
 typedef uint64_t u64;
 typedef uint32_t u32;
+
+namespace gb {
+#ifdef GB_WIN32_THREADS
+class Thread {
+    HANDLE h_ = nullptr;
+    struct Ctx { void (*fn)(void*); void* arg; };
+    static DWORD WINAPI tramp(LPVOID p) { Ctx* c = (Ctx*)p; c->fn(c->arg); delete c; return 0; }
+public:
+    Thread(void (*fn)(void*), void* arg) { h_ = CreateThread(nullptr, 0, tramp, new Ctx{fn, arg}, 0, nullptr); }
+    Thread(Thread&& o) : h_(o.h_) { o.h_ = nullptr; }
+    void join() { if (h_) { WaitForSingleObject(h_, INFINITE); CloseHandle(h_); h_ = nullptr; } }
+};
+inline unsigned hardwareThreads() { SYSTEM_INFO si; GetSystemInfo(&si); return si.dwNumberOfProcessors; }
+#else
+class Thread {
+    std::thread t_;
+public:
+    Thread(void (*fn)(void*), void* arg) : t_(fn, arg) {}
+    void join() { t_.join(); }
+};
+inline unsigned hardwareThreads() { return std::thread::hardware_concurrency(); }
+#endif
+}  // namespace gb
 
 static std::vector<u64> gOdd;
 static u64 gLim = 0;
@@ -153,36 +188,104 @@ static int runTheorem(u32 onlyBase) {
     return 0;
 }
 
-static int runCensus(u32 b, u64 N) {
-    using Clock = std::chrono::steady_clock;
-    auto t0 = Clock::now();
-    if (N & 1) --N;
-    sieveOdd(N + 2);
-
-    BaseBChecker chk;
-    chk.base = b;
-    u64 total = 0, fail = 0;
-    u64 totByLogV[32] = {0}, failByLogV[32] = {0};
-    u64 maxFailVol = 0, maxFailVolN = 0;
+struct CensusTask {
+    u32 base;
+    u64 lo;
+    u64 hi;
+    u64 total = 0;
+    u64 fail = 0;
+    u64 totByLogV[32] = {0};
+    u64 failByLogV[32] = {0};
+    u64 totByW[128] = {0};
+    u64 failByW[128] = {0};
+    u64 minExByW[128];
+    u64 maxFailVol = 0;
+    u64 maxFailVolN = 0;
     std::vector<u64> firstEx;
 
-    for (u64 n = 6; n <= N; n += 2) {
+    CensusTask() { std::fill(minExByW, minExByW + 128, ~0ULL); }
+};
+
+static void censusWorker(void* arg) {
+    CensusTask* t = static_cast<CensusTask*>(arg);
+    BaseBChecker chk;
+    chk.base = t->base;
+    for (u64 n = t->lo; n <= t->hi; n += 2) {
         u64 vol = 1;
         int dsum = 0;
         bool ok = chk.hasCarryOptimal(n, vol, dsum);
-        ++total;
+        ++t->total;
         int lv = 63 - __builtin_clzll(vol); // floor(log2(D_b(n-2)))
-        if (lv < 32) ++totByLogV[lv];
+        if (lv < 32) ++t->totByLogV[lv];
+        if (dsum >= 0 && dsum < 128) ++t->totByW[dsum];
         if (!ok) {
-            ++fail;
-            if (lv < 32) ++failByLogV[lv];
-            if (vol > maxFailVol) { maxFailVol = vol; maxFailVolN = n; }
-            if (firstEx.size() < 20) firstEx.push_back(n);
+            ++t->fail;
+            if (lv < 32) ++t->failByLogV[lv];
+            if (dsum >= 0 && dsum < 128) {
+                ++t->failByW[dsum];
+                if (n < t->minExByW[dsum]) t->minExByW[dsum] = n;
+            }
+            if (vol > t->maxFailVol) { t->maxFailVol = vol; t->maxFailVolN = n; }
+            if (t->firstEx.size() < 20) t->firstEx.push_back(n);
         }
     }
+}
+
+static int runCensus(u32 b, u64 N, unsigned T) {
+    using Clock = std::chrono::steady_clock;
+    auto t0 = Clock::now();
+    if (N & 1) --N;
+    if (N < 6) N = 6;
+    if (T == 0) T = 1;
+    sieveOdd(N + 2);
+
+    const u64 numEvens = (N - 6) / 2 + 1;
+    if (T > numEvens) T = (unsigned)numEvens;
+    std::vector<CensusTask> tasks(T);
+    for (unsigned i = 0; i < T; ++i) {
+        u64 idx0 = (numEvens * i) / T;
+        u64 idx1 = (numEvens * (i + 1)) / T;
+        tasks[i].base = b;
+        tasks[i].lo = 6 + 2 * idx0;
+        tasks[i].hi = 6 + 2 * (idx1 - 1);
+    }
+
+    std::vector<gb::Thread> pool;
+    for (unsigned i = 0; i < T; ++i) pool.emplace_back(censusWorker, (void*)&tasks[i]);
+    for (auto& th : pool) th.join();
+
+    u64 total = 0, fail = 0;
+    u64 totByLogV[32] = {0}, failByLogV[32] = {0};
+    u64 totByW[128] = {0}, failByW[128] = {0}, minExByW[128];
+    std::fill(minExByW, minExByW + 128, ~0ULL);
+    u64 maxFailVol = 0, maxFailVolN = 0;
+    std::vector<u64> firstEx;
+
+    for (unsigned i = 0; i < T; ++i) {
+        total += tasks[i].total;
+        fail += tasks[i].fail;
+        for (int lv = 0; lv < 32; ++lv) {
+            totByLogV[lv] += tasks[i].totByLogV[lv];
+            failByLogV[lv] += tasks[i].failByLogV[lv];
+        }
+        for (int w = 0; w < 128; ++w) {
+            totByW[w] += tasks[i].totByW[w];
+            failByW[w] += tasks[i].failByW[w];
+            if (tasks[i].minExByW[w] < minExByW[w]) minExByW[w] = tasks[i].minExByW[w];
+        }
+        if (tasks[i].maxFailVol > maxFailVol ||
+            (tasks[i].maxFailVol == maxFailVol && tasks[i].maxFailVolN < maxFailVolN)) {
+            maxFailVol = tasks[i].maxFailVol;
+            maxFailVolN = tasks[i].maxFailVolN;
+        }
+        for (u64 x : tasks[i].firstEx) {
+            if (firstEx.size() < 20) firstEx.push_back(x);
+        }
+    }
+
     double secs = std::chrono::duration<double>(Clock::now() - t0).count();
-    std::printf("=== Base-%u Carry-Optimal Goldbach Census | N = %llu | %.3f s ===\n",
-                b, (unsigned long long)N, secs);
+    std::printf("=== Base-%u Carry-Optimal Goldbach Census | N = %llu | threads = %u | %.3f s ===\n",
+                b, (unsigned long long)N, T, secs);
     std::printf("  evens analyzed   : %llu\n", (unsigned long long)total);
     std::printf("  carry-optimal    : %llu (%.5f%%)\n",
                 (unsigned long long)(total - fail), 100.0 * (total - fail) / total);
@@ -193,19 +296,35 @@ static int runCensus(u32 b, u64 N) {
     std::printf("  first exceptions :");
     for (u64 x : firstEx) std::printf(" %llu", (unsigned long long)x);
     std::printf("\n  Failure rate by floor(log2 D_b(n - 2)):\n");
-    for (int lv = 1; lv < 24; ++lv) {
+    for (int lv = 1; lv < 28; ++lv) {
         if (totByLogV[lv] > 0)
             std::printf("    log2(D_b)=%2d : %8llu / %9llu (%8.4f%% fail)\n",
                         lv, (unsigned long long)failByLogV[lv],
                         (unsigned long long)totByLogV[lv],
                         100.0 * failByLogV[lv] / totByLogV[lv]);
     }
+    std::printf("  Minimal exception a_%u(w) by digit sum w = s_%u(n - 2):\n", b, b);
+    for (int w = 1; w < 128; ++w) {
+        if (totByW[w] == 0) continue;
+        if (minExByW[w] != ~0ULL || failByW[w] > 0) {
+            std::printf("    w=%2d : min=%10llu | %8llu / %9llu (%8.4f%% fail)\n",
+                        w, (unsigned long long)minExByW[w],
+                        (unsigned long long)failByW[w], (unsigned long long)totByW[w],
+                        100.0 * failByW[w] / totByW[w]);
+        }
+    }
+    std::printf("  a_%u(1..) sequence :", b);
+    for (int w = 1; w < 128; ++w) {
+        if (minExByW[w] == ~0ULL) break;
+        std::printf("%s%llu", (w == 1 ? " " : ", "), (unsigned long long)minExByW[w]);
+    }
+    std::printf("\n");
     return 0;
 }
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        std::printf("Usage:\n  base_b_carry theorem [b]\n  base_b_carry census <b> [N]\n");
+        std::printf("Usage:\n  base_b_carry theorem [b]\n  base_b_carry census <b> [N] [threads]\n");
         return 1;
     }
     std::string cmd = argv[1];
@@ -213,7 +332,8 @@ int main(int argc, char** argv) {
     if (cmd == "census") {
         u32 b = argc > 2 ? (u32)std::atoi(argv[2]) : 10;
         u64 N = argc > 3 ? (u64)std::llround(std::strtod(argv[3], nullptr)) : 2000000ULL;
-        return runCensus(b, N);
+        unsigned T = argc > 4 ? (unsigned)std::atoi(argv[4]) : gb::hardwareThreads();
+        return runCensus(b, N, T);
     }
     return 1;
 }

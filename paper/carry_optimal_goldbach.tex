@@ -112,7 +112,7 @@ To locate higher-weight exceptions beyond $2^{32}$, we built a hybrid AVX2 segme
 \[
 6,\; 12,\; 52,\; 62,\; 188,\; 1448,\; 5342,\; 14992,\; 105274,\; 689072,\; 21852554,\; 743309774,\; \mathbf{4706638234},
 \]
-with $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874 = \texttt{0x18998188089A}$ (lower bound extended to $150{,}005{,}088{,}256$ via distributed \texttt{gosper\_hunt --range} sharding with checkpointing; upper bound found in the $\bmod\text{-}4\ \{0,3\}$ orbit family and verified independently). Notably, both $a(13) - 2 = \texttt{0x118899998}$ and our $a(14)$ upper bound $\texttt{0x189981880898}$ have all set bits at positions $\equiv 0$ or $3 \pmod 4$ ($2^e \equiv 1, 8 \pmod{15}$).
+with $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874 = \texttt{0x18998188089A}$ (lower bound extended to $150{,}005{,}088{,}256$ via distributed \texttt{gosper\_hunt --range} sharding with checkpointing; upper bound found in the $\bmod\text{-}4\ \{0,3\}$ orbit family—still the tightest hit across $401$ modular-orbit families up to $\bmod\text{-}12$—and verified independently). Notably, both $a(13) - 2 = \texttt{0x118899998}$ and our $a(14)$ upper bound $\texttt{0x189981880898}$ have all set bits at positions $\equiv 0$ or $3 \pmod 4$ ($2^e \equiv 1, 8 \pmod{15}$).
 
 \subsection{Generalization: Carry-Optimal Lemoine Partitions ($n = p + 2q$)}
 For odd $n \ge 7$, $\operatorname{carries}(p, 2q) = \operatorname{pop}(p) + \operatorname{pop}(q) - \operatorname{pop}(n) \ge 0$ with equality iff $p \mathbin{\&} 2q = 0$, giving a sharp $\bmod\text{-}8$ dichotomy (\texttt{lemoine\_carry.cpp}, $N = 10^8$, $7.60\,\text{s}$): $n \equiv 1 \pmod 8$ fails unconditionally ($100\%$); $n \equiv 5 \pmod 8$ succeeds iff $n - 4$ is prime ($88.48\%$ fail); and $n \equiv 3, 7 \pmod 8$ exhibit the same binary-weight phase transition ($0.851\%$ and $0.160\%$ fail, $0$ exceptions for $w \ge 12$ below $10^8$), with minimal exceptions $b(2) \dots b(11) = 11, 43, 59, 619, 1147, 1847, 42551, 112939, 1241231, 28644883$ and an analogous covering theorem verified up to $w = 24$.
@@ -136,21 +136,32 @@ Let $b \ge 2$ and let $n \ge 2b + 2$ be even, with $M = n - 2$. For all primes $
 Writing $p = 1 + s$ and $q = 1 + t$ with $s + t = M$, we have $s_b(p) \ge 1 + s_b(s)$ and $s_b(q) \ge 1 + s_b(t)$ (equality when $p_0, q_0 \ge 1$ incur no carry from adding $1$), and $s_b(s) + s_b(t) \ge s_b(M)$ with equality iff $s + t$ generates zero base-$b$ carries, i.e., $s \preceq_b M$. For (2), any non-empty proper sub-digit vector of weight $r' = \min(r, w - r) \le \lfloor w/2 \rfloor$ yields a summand $u \equiv 1 + b r' \pmod \ell$ for every prime $\ell \nmid b$ dividing $1 + b r' \le b\lfloor w/2 \rfloor + 1$ (or $u$ even $> 2$ when $b$ and $r'$ are both odd). Since $L_{b,w}^* \mid \operatorname{lcm}(1, \dots, b\lfloor w/2 \rfloor)$, Chebyshev's estimate $\ln L_{b,w}^* \le (\frac{b}{2} + o(1))w$ gives $W_{\max}^{(b)}(N) \ge (\frac{2}{b} - o(1))\ln \ln N$.
 \end{proof}
 
-Verified exhaustively in \texttt{base\_b\_carry.cpp} for $b \in \{2, 3, 4, 6, 8, 10, 16\}$. Exact sub-digit censuses to $N = 5 \times 10^6$ ($2.5\text{M}$ evens) reveal the same universal phase transition governed by the sub-digit volume $D_b(n - 2) = \prod_i (d_i + 1)$ (which reduces to $2^w$ for $b = 2$):
+Verified exhaustively in \texttt{base\_b\_carry.cpp} for $b \in \{2, 3, 4, 6, 8, 10, 16\}$. Multithreaded exact sub-digit censuses to $N = 10^8$ ($49{,}999{,}998$ evens, under $9\,\text{s}$ per base on 12 threads) reveal the same universal phase transition governed by the sub-digit volume $D_b(n - 2) = \prod_i (d_i + 1)$ (reducing to $2^w$ for $b = 2$), along with the minimal exception sequences $a_b(w)$ ordered by digit sum $w = s_b(n - 2)$:
+\begin{itemize}
+    \item $a_3(2k)$ ($w = 2, 4, \dots, 14$, since $s_3(n - 2)$ is always even): $6, 98, 304, 556, 6004, 44398, 30412246$.
+    \item $a_4(1 \dots 15)$: $6, 70, 14, 132, 52, 62, 1332, 628, 1592, 39684, 12688, 138836, 1983252, 3164368, 20132372$.
+    \item $a_{10}(1 \dots 24)$: $12, 1012, 32, 402, 304, 152, 306, 3502, 128, 1506, 3010, 806, 906, 20806, 2708, 46008$, $6508, 40088, 90606, 8068, 240098, 909006, 902086, 1908206$ (plus $w = 26$: $74{,}000{,}908$, $w = 27$: $99{,}000{,}056$).
+\end{itemize}
 
 \begin{table}[h]
 \centering
-\caption{Exact Base-$b$ Carry-Optimal Goldbach Censuses ($N = 5 \times 10^6$, $2{,}499{,}998$ evens).}
+\caption{Exact Base-$b$ Carry-Optimal Goldbach Censuses ($N = 10^8$, $49{,}999{,}998$ evens).}
 \begin{tabular}{rrrrl}
 \toprule
 Base $b$ & Carry-Optimal & Exceptions & Max Failing $D_b$ & Zero-Failure Threshold \\
 \midrule
-$3$  & $98.94176\%$ & $26{,}456$ & $1{,}728$ ($n = 2{,}346{,}034$) & $\lfloor \log_2 D_3 \rfloor \ge 11$ ($0 / 1.59\text{M}$) \\
-$4$  & $98.88044\%$ & $27{,}989$ & $1{,}536$ ($n = 3{,}936{,}628$) & $\lfloor \log_2 D_4 \rfloor \ge 11$ ($0 / 1.72\text{M}$) \\
-$10$ & $99.78600\%$ & $5{,}350$  & $2{,}700$ ($n = 1{,}908{,}206$) & $\lfloor \log_2 D_{10} \rfloor \ge 12$ ($0 / 2.01\text{M}$) \\
+$3$  & $99.73931\%$ & $130{,}344$ & $3{,}888$ ($n = 31{,}005{,}904$) & $\lfloor \log_2 D_3 \rfloor \ge 12$ ($0 / 39.94\text{M}$) \\
+$4$  & $99.69163\%$ & $154{,}187$ & $3{,}456$ ($n = 71{,}508{,}812$) & $\lfloor \log_2 D_4 \rfloor \ge 12$ ($0 / 41.80\text{M}$) \\
+$10$ & $99.95952\%$ & $20{,}242$  & $4{,}800$ ($n = 95{,}101{,}036$) & $\lfloor \log_2 D_{10} \rfloor \ge 13$ ($0 / 46.01\text{M}$) \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{../figures/base_b_phase_transition.png}
+\caption{Universal Base-$b$ Carry-Optimal Goldbach phase transition across $b \in \{2, 3, 4, 10\}$ at $N = 10^8$ as a function of $\lfloor \log_2 D_b(n - 2) \rfloor$.}
+\end{figure}
 
 \begin{figure}[h]
 \centering

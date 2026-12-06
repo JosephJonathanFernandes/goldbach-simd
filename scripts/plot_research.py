@@ -197,4 +197,55 @@ plt.tight_layout()
 plt.savefig("figures/benchmark_scaling.png")
 plt.close()
 
-print("Generated all 4 figures in figures/")
+# ---------------------------------------------------------------------------
+# Figure 5: Universal Base-b Phase Transition at N = 10^8 (b = 2, 3, 4, 10)
+# ---------------------------------------------------------------------------
+lv_11 = np.arange(1, 12)
+lv_12 = np.arange(1, 13)
+
+b3_fail = np.array([
+    100.0, 100.0, 100.0 * 1644 / 2160, 100.0 * 2223 / 3045,
+    100.0 * 21987 / 44450, 100.0 * 20924 / 73801, 100.0 * 43370 / 317679,
+    100.0 * 28202 / 831924, 100.0 * 8846 / 1232133, 100.0 * 2925 / 3407668,
+    100.0 * 71 / 4149497
+])
+b4_fail = np.array([
+    100.0 * 21 / 25, 100.0 * 236 / 246, 100.0 * 1269 / 1510, 100.0 * 5372 / 7150,
+    100.0 * 16613 / 27577, 100.0 * 30718 / 89342, 100.0 * 55022 / 247653,
+    100.0 * 28712 / 594386, 100.0 * 14954 / 1245471, 100.0 * 1239 / 2288825,
+    100.0 * 31 / 3700695
+])
+b10_fail = np.array([
+    100.0 * 12 / 14, 100.0 * 89 / 100, 100.0 * 387 / 498, 100.0 * 1226 / 2051,
+    100.0 * 2815 / 7133, 100.0 * 4241 / 21140, 100.0 * 4653 / 55847,
+    100.0 * 3594 / 133386, 100.0 * 2197 / 290173, 100.0 * 899 / 581134,
+    100.0 * 125 / 1073423, 100.0 * 4 / 1822409
+])
+
+fig, ax = plt.subplots(figsize=(9.2, 5.2), dpi=160)
+ax.semilogy(lv_11, fail_1e8, "o-", color="#58a6ff", lw=2.3, ms=6.5,
+            label=r"Base 2 ($D_2 = 2^w$; 0 exc. for $\log_2 D_2 \geq 12$)")
+ax.semilogy(lv_11, b3_fail, "^-", color="#3fb950", lw=2.2, ms=6.5,
+            label=r"Base 3 (99.739% opt.; 0 exc. for $\lfloor \log_2 D_3 \rfloor \geq 12$)")
+ax.semilogy(lv_11, b4_fail, "s-", color="#d2a8ff", lw=2.2, ms=6.0,
+            label=r"Base 4 (99.692% opt.; 0 exc. for $\lfloor \log_2 D_4 \rfloor \geq 12$)")
+ax.semilogy(lv_12, b10_fail, "D-", color="#ffa657", lw=2.3, ms=6.0,
+            label=r"Base 10 (99.960% opt.; 0 exc. for $\lfloor \log_2 D_{10} \rfloor \geq 13$)")
+
+ax.axvspan(11.5, 14.2, color="#238636", alpha=0.14)
+ax.text(13.15, 0.25, "Universal Collapse\n0 exceptions across\nall 4 bases for\nlog₂ D_b ≥ 13",
+        ha="center", va="center", color="#3fb950", fontsize=9.5, fontweight="bold")
+
+ax.set_xlim(0.6, 14.2)
+ax.set_ylim(8e-5, 220)
+ax.set_xticks(range(1, 15))
+ax.set_xlabel(r"Sub-Digit Search Volume $\lfloor \log_2 D_b(n - 2) \rfloor$, where $D_b = \prod_i (d_i + 1)$")
+ax.set_ylabel("Carry-Optimal Exception Rate (%) — Log Scale")
+ax.set_title(r"Universal Base-$b$ Carry-Optimal Goldbach Phase Transition ($N = 10^8$, 50M Evens)")
+ax.grid(True, which="both")
+ax.legend(loc="lower left", facecolor="#0d1117", edgecolor="#30363d", fontsize=9.2)
+plt.tight_layout()
+plt.savefig("figures/base_b_phase_transition.png")
+plt.close()
+
+print("Generated all 5 figures in figures/")

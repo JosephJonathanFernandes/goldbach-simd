@@ -213,7 +213,8 @@ int main(int argc, char** argv) {
             for (u32 m = p * p; m < BITSET_MAX; m += 2 * p)
                 gBits[(m >> 1) >> 6] &= ~(1ULL << ((m >> 1) & 63));
 
-    // Residue families: single classes mod 3 and mod 4, pairs mod 4, pairs mod 5, triples mod 6.
+    // Residue families: pairs mod 4 first (strongest known family sets bestM immediately),
+    // then single classes mod 3/4, pairs mod 5/6/8/10, and triples mod 6/8/12.
     std::vector<Family> fams;
     auto add = [&](int m, std::vector<int> res) {
         Family F; F.m = m; F.res = res;
@@ -224,14 +225,22 @@ int main(int argc, char** argv) {
             for (int r : res) if (e % m == r) { F.pos.push_back(e); break; }
         fams.push_back(F);
     };
+    for (int a = 0; a < 4; ++a) for (int b = a + 1; b < 4; ++b) add(4, {a, b});
     for (int a = 0; a < 3; ++a) add(3, {a});
     for (int a = 0; a < 4; ++a) add(4, {a});
-    for (int a = 0; a < 4; ++a) for (int b = a + 1; b < 4; ++b) add(4, {a, b});
     for (int a = 0; a < 5; ++a) for (int b = a + 1; b < 5; ++b) add(5, {a, b});
+    for (int a = 0; a < 6; ++a) for (int b = a + 1; b < 6; ++b) add(6, {a, b});
     for (int a = 0; a < 6; ++a) for (int b = a + 1; b < 6; ++b) for (int c = b + 1; c < 6; ++c) {
-        // skip triples that are a single class mod 2 or a union already covered mod 3
         if ((a % 2 == b % 2) && (b % 2 == c % 2)) continue;
         add(6, {a, b, c});
+    }
+    for (int a = 0; a < 8; ++a) for (int b = a + 1; b < 8; ++b) add(8, {a, b});
+    for (int a = 0; a < 8; ++a) for (int b = a + 1; b < 8; ++b) for (int c = b + 1; c < 8; ++c)
+        add(8, {a, b, c});
+    for (int a = 0; a < 10; ++a) for (int b = a + 1; b < 10; ++b) add(10, {a, b});
+    for (int a = 0; a < 12; ++a) for (int b = a + 1; b < 12; ++b) for (int c = b + 1; c < 12; ++c) {
+        if ((a % 4 == b % 4) && (b % 4 == c % 4)) continue;
+        add(12, {a, b, c});
     }
 
     std::printf("orbit_hunt: %zu residue families, %.0f s budget per family, %u threads\n\n",
