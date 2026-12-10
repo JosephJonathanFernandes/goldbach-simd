@@ -49,3 +49,7 @@ bench: goldbach$(EXT)
 
 clean:
 	rm -f goldbach goldbach.exe baseline baseline.exe *.ckpt
+
+carry_variants: carry_variants.cpp
+	$(CXX) $(CXXFLAGS) carry_variants.cpp -o carry_variants
+

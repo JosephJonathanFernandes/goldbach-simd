@@ -222,6 +222,42 @@ For odd $n \ge 7$, $2q = q \ll 1$ has bit 0 clear while $p$ is odd, so $\mathrm{
 
 Ready-to-submit OEIS entries for all three sequences are formatted in **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)**.
 
+#### Three Further Variants ([`carry_variants.cpp`](carry_variants.cpp), verified in [`scripts/verify_variants.py`](scripts/verify_variants.py))
+
+**(a) Ternary (weak) Goldbach, $n = p_1 + p_2 + p_3$.** For odd $n \ge 9$ and odd $p_i = 1 + s_i$, we have $\mathrm{pop}(p_i) = 1 + \mathrm{pop}(s_i)$ and $s_1 + s_2 + s_3 = n - 3$, so
+
+$$
+\mathrm{pop}(p_1) + \mathrm{pop}(p_2) + \mathrm{pop}(p_3) - \mathrm{pop}(n) \ge 3 + \mathrm{pop}(n - 3) - \mathrm{pop}(n),
+$$
+
+with equality iff $\{s_1, s_2, s_3\}$ is a partition of the bits of $M = n - 3$ into three non-empty parts. There are about $3^{w}/6$ such partitions instead of $2^{w-1}$, so the phase transition happens sooner: at $N = 10^8$ (50M odd $n$, 2.62 s), **98.86729%** are carry-optimal, with 16 exceptions at $w = 10$ and **0 for all $w \ge 11$**. The minimal exceptions $t(w)$ are:
+
+```text
+11, 9, 17, 109, 319, 955, 7483, 31683, 1365579, 32810115
+```
+
+**(b) Twin-prime carry-optimal Goldbach.** Requiring both $p = 1 \vert s$ and $q = 1 \vert (M \oplus s)$ to be twin primes cuts the density to about $1/\ln^2 n$ per summand, so the heuristic threshold doubles from about $2\log_2\ln n$ to about $4\log_2\ln n$. At $N = 10^8$ (58.8 s), **66.65108%** are twin carry-optimal. The last exceptions appear at $w = 17$ (85 of them), and there are **0 for $w \ge 18$**, compared with $w \ge 12$ for ordinary primes at the same $N$. The minimal exceptions $a_T(w)$ are:
+
+```text
+6, 12, 40, 56, 96, 368, 976, 1534, 1984, 7164, 15352, 48096, 65516, 497662, 1570778, 4128116, 24362304
+```
+
+**(c) Sophie Germain carry-optimal Goldbach: a mod-3 obstruction.** Every SG prime $p > 3$ satisfies $p \equiv 2 \pmod 3$, since $p \equiv 1$ would force $3 \mid 2p + 1$. So any SG pair with $p, q > 3$ has $p + q \equiv 1 \pmod 3$, which gives three cases:
+
+- $n \equiv 0 \pmod 3$ ($n > 6$): **always fails** (proved; 100.0000% at every $w$).
+- $n \equiv 2 \pmod 3$: possible only with $p = 3$ (i.e. $s = 2$), so it succeeds iff bit 1 of $n - 2$ is set and $n - 3$ is SG (about 98–99% fail).
+- $n \equiv 1 \pmod 3$: shows a genuine phase transition, with **0 exceptions for $w \ge 18$** below $10^8$.
+
+As a result, the naive minimal-exception sequence is just $3 \cdot 2^k$ and $2^k$ ($6, 12, 24, 48, 96, 128, 384, \dots$), and the interesting object is the $n \equiv 1 \pmod 3$ class. Overall, 20.61323% of $n \le 10^8$ are SG carry-optimal.
+
+**(d) Residue structure and Chebyshev bias ($N = 10^9$, 32.5 s).** The low bits of $M = n - 2$ fix the witnesses' residues:
+
+- $n \equiv 2 \pmod 4$ forces $p \equiv q \equiv 1 \pmod 4$, and $n \equiv 2 \pmod 8$ forces $p \equiv q \equiv 1 \pmod 8$.
+- $n \equiv 0 \pmod 4$ forces $\{p, q\} \equiv \{1, 3\} \pmod 4$.
+- The class $(3, 3) \bmod 4$ **never occurs** (0 of 497,986,114 carry-optimal $n$).
+
+The class $n \equiv 2 \pmod 8$ is the hardest at every weight (e.g. 16.98% fail at $w = 8$, against 9.30% for $n \equiv 0 \pmod 8$). Among minimal carry-optimal witnesses, $p \equiv 2 \pmod 3$ (49.64%) beats $p \equiv 1 \pmod 3$ (45.25%), a Chebyshev-type bias. By $p \bmod 8$ the split is 48.65% / 23.21% / 21.47% / 6.67% for classes 1 / 3 / 5 / 7.
+
 ---
 
 ## 4. Information-Theoretic Structure of Minimal Goldbach Witnesses $p_{\min}(n)$
