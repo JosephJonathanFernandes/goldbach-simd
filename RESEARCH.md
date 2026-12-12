@@ -273,12 +273,21 @@ For any period $L$, every odd prime $\ell \mid (2^L - 1)$ satisfies $\mathrm{ord
 | `120` | 14 | **99** | `46` | `19,709,529,840` | `1.64 × 10⁸×` | `20.68` |
 | `180` | 19 | **135** | `34` | `88,791,431,929,200` | **`4.93 × 10¹¹×`** | **`26.00`** |
 
-#### Subtraction & Multiplication Duals ([`carry_dual.cpp`](carry_dual.cpp), $N = 10^8$, `< 1 s` on 12T)
+- **2-Class Coverings ([`covering_2class.cpp`](covering_2class.cpp)):** Splitting the $w$ bits across two residue classes $\{e_0, e_1\} \pmod L$ cuts constructive bit-lengths nearly in half (beating 1-class on 24 of 27 weights $w = 4 \dots 30$). Notably, **`L = 4 {0, 3}`** is optimal for $w = 4 \dots 8$ (explaining theoretically why `a(13)` and `UB(14)` live in `mod 4 {0, 3}`!), `L = 8 {5, 6}` covers $w = 10$ in **39 bits** (`+74` bits saved), `L = 12 {9, 10}` covers $w = 14$ in **83 bits** (`+85` bits saved), and `L = 24 {3, 4}` covers $w = 30$ in **365 bits** (`+347` bits saved).
+
+#### Non-Standard Numeration Systems ([`nonstandard_carry.cpp`](nonstandard_carry.cpp), $N = 10^7$, `< 0.8 s` on 12T)
+
+- **Zeckendorf (Fibonacci) Base:** Every $n$ has a unique non-adjacent Fibonacci sum $Z(n)$; **86.82921%** of evens $\le 10^7$ admit a strictly zero-carry partition $Z(p) \sqcup Z(q) = Z(n)$ with **0 exceptions for $w_Z \ge 12$** (`460,011` evens). Minimal sequence $z(1 \dots 11)$: `8, 6, 12, 80, 122, 554, 2200, 4174, 35038, 190028, 1542376`.
+- **Negabinary (Base $-2$):** **92.79414%** carry-optimal (`0` exceptions for $w_{-2} \ge 16$). Negative odd-position weights $(-2)^{2j+1}$ prune negative submasks and create a non-monotone failure wave at $w = 7 \to 8$ and $w = 10 \to 11$. Minimal sequence $a_{-2}(1 \dots 15)$: `6, 10, 8, 24, 88, 152, 348, 1396, 1448, 21852, 87406, 87404, 349788, 1400116, 5592428`.
+
+#### Subtraction & Multiplication Duals ([`carry_dual.cpp`](carry_dual.cpp), [`carryless_k.cpp`](carryless_k.cpp), `< 1 s`)
 
 - **Zero-Borrow Prime Differences ($p - q = 2k$, $q \& 2k = 0$):** All **100,000 / 100,000** even gaps $2k \le 200{,}000$ verified (`0` missing, `0.071 s`), largest minimal witness `q_min(129,022) = 10,487,809` (`p = 10,616,831`). First 20 terms $q_{\min}(2k)$: `5, 3, 17, 3, 37, 17, 17, 3, 5, 3, 457, 5, 5, 3, 97, 5, 13, 11, 89, 3`.
 - **1-Bit-Flip Prime Pairs ($(q, q \vert 2^a) \le 10^8$):** Across $a = 1 \dots 20$, pair counts stay invariant at `~220,300` (ratio `0.9966..1.0012` vs `a = 1`: `220,419`), matching half the Hardy–Littlewood twin-prime constant.
-- **Carryless ("Polynomial-Like") Semiprimes ($\mathrm{pop}(p \cdot q) = \mathrm{pop}(p)\mathrm{pop}(q)$, i.e. $p \cdot q = \mathrm{clmul}(p, q)$):** Exactly **`29,842 / 14,426,124` (`0.20686%`)** of odd semiprimes $\le 10^8$ are carryless (`0.025 s`), record weight `25` at `67,108,831 = 31 × 2,164,801`. First 25 terms:
-  `15, 51, 85, 95, 111, 119, 123, 187, 219, 221, 335, 365, 411, 447, 485, 511, 629, 655, 685, 697, 771, 831, 879, 959, 965`.
+- **Carryless $k$-Almost Primes ($\mathrm{pop}(p_1 \cdots p_k) = \prod \mathrm{pop}(p_i)$, i.e. $p_1 \cdots p_k = \mathrm{clmul}(\dots)$):**
+  - **$k = 2$ ($\le 10^8$):** `29,842 / 14,426,124` (`0.20686%`), record weight `25` at `67,108,831 = 31 × 2,164,801` (`61,672` up to $3 \times 10^8$, weight `27` at `251,658,239 = 7 × 35,951,177`). First 25: `15, 51, 85, 95, 111, 119, 123, 187, 219, 221, 335, 365, 411, 447, 485, 511, 629, 655, 685, 697, 771, 831, 879, 959, 965`.
+  - **$k = 3$ ($\le 3 \times 10^8$):** `608` hits (`335` $\le 10^8$), starting `255 (3×5×17), 3855 (3×5×257), 13107 (3×17×257), 21845 (5×17×257), ...` and hitting $M_{27} = 2^{27} - 1 = 134{,}217{,}727 = 7 \times 73 \times 262{,}657$ (`pop = 27`).
+  - **$k = 4$ ($\le 3 \times 10^8$):** Only **7** hits (`3` $\le 10^8$): `65535 (3×5×17×257)`, `16711935 (3×5×17×65537)`, `66977535 (3×5×17×262657)`, `133824255`, `133954815`, `252645135`, `267517695` — with the Fermat product $2^{32} - 1 = 3 \times 5 \times 17 \times 257 \times 65537$ giving $k = 5$ (`pop = 32`).
 
 *(Try any of these interactively in **[`explorer.html`](explorer.html)** — zero-dependency client-side BigInt decomposer, phase-transition visualizer, and sequence browser!)*
 

@@ -15,3 +15,7 @@ carry_variants.exe
 
 covering_improve.exe
 carry_dual.exe
+
+covering_2class.exe
+nonstandard_carry.exe
+carryless_k.exe

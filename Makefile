@@ -11,7 +11,7 @@ endif
 
 .PHONY: all test bench clean
 
-all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT) base_b_carry$(EXT) carry_variants$(EXT) covering_improve$(EXT) carry_dual$(EXT)
+all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT) base_b_carry$(EXT) carry_variants$(EXT) covering_improve$(EXT) carry_dual$(EXT) covering_2class$(EXT) nonstandard_carry$(EXT) carryless_k$(EXT)
 
 goldbach$(EXT): goldbach.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
@@ -58,4 +58,13 @@ covering_improve$(EXT): covering_improve.cpp
 
 carry_dual$(EXT): carry_dual.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+covering_2class$(EXT): covering_2class.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+nonstandard_carry$(EXT): nonstandard_carry.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+carryless_k$(EXT): carryless_k.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@
 
