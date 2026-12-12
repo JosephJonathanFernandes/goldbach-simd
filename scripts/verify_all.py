@@ -1,0 +1,37 @@
+"""Master zero-hallucination verification suite for goldbach-simd.
+
+Runs all 9 independent pure-Python mathematical verifiers plus the Markdown/LaTeX
+consistency audit & arXiv packager, reporting pass/fail counts cleanly.
+"""
+import subprocess
+import sys
+
+VERIFIERS = [
+    "scripts/verify_nmin.py",
+    "scripts/verify_variants.py",
+    "scripts/verify_dual_and_covering.py",
+    "scripts/verify_advanced.py",
+    "scripts/verify_comet_bt_3class.py",
+    "scripts/verify_gauss_graph_rom.py",
+    "scripts/verify_flip2_eis_sq.py",
+    "scripts/verify_flipk_chen_cubes.py",
+    "scripts/verify_safe_baseb_est.py",
+    "scripts/audit_and_package.py",
+]
+
+passed = 0
+for script in VERIFIERS:
+    print(f"=== Running {script} ===")
+    res = subprocess.run([sys.executable, script], capture_output=True, text=True)
+    if res.returncode != 0:
+        print(f"FAIL: {script} (exit {res.returncode})")
+        print(res.stdout)
+        print(res.stderr)
+        sys.exit(res.returncode)
+    # Print compact summary (last 3 non-empty lines)
+    lines = [ln for ln in res.stdout.splitlines() if ln.strip()]
+    for ln in lines[-3:]:
+        print("  " + ln)
+    passed += 1
+
+print(f"\n=== MASTER AUDIT PASSED: {passed} / {len(VERIFIERS)} VERIFICATION SUITES OK ===")

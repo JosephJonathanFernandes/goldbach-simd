@@ -344,6 +344,18 @@ Counting all carry-optimal prime pairs $G_0(n)$ per even integer up to $10^6$:
 
 ![Carry-Optimal Hierarchy and Unified G_k Taxonomy](figures/chen_and_flipk.png)
 
+#### Safe-Prime Obstruction, Base-$b$ Flip Graphs, and Carry-Optimal Estermann
+
+- **Total Safe-Prime Carry-Optimal Obstruction ([`carry_safe_primes.cpp`](carry_safe_primes.cpp), $N = 10^8$, `1.19 s` on 12T):**
+  - Every safe prime $p = 2r + 1 > 5$ satisfies $p \equiv 3 \pmod 4$. Since $(3, 3) \bmod 4$ never occurs in carry-optimal Goldbach, **100% of all carry-optimal safe-prime solutions MUST use $p = 5$** (`114,722 / 49,999,998 = 0.22944%` at $10^8$, `0` non-5 hits exhaustively $\le 2 \times 10^5$, `0 / 24,999,999` for $n \equiv 2 \pmod 4$).
+- **Base-$b$ 1-Digit-Flip Prime Graphs $\mathcal{G}_1^{(b)}(10^6)$ ([`flip_baseb_graph.cpp`](flip_baseb_graph.cpp), `< 0.1 s`, `78,497` odd primes):**
+  - **Base 3 — Frozen-Ones Shattering Theorem:** Parity-preserving 1-trit flips must change `0 <-> 2`, permanently freezing every digit `1` (`mask_1(p)` invariant). $\mathcal{G}_1^{(3)}(10^6)$ shatters into **`24,496` components** (largest only `501` = `0.64%`, `15,112` isolated = `19.25%`).
+  - **Base 4:** `97.29%` giant component (`76,369 / 78,497`, max dist `17`, `1,756` isolated).
+  - **Base 10:** **`99.9936%`** giant component (`78,492 / 78,497`, max dist `9`, max deg `22` at `p = 11`); the **5** isolated vertices are the exact Base-10 **digitally delicate primes** $\le 10^6$ (`OEIS A050249`): `294001, 505447, 584141, 604171, 971767`.
+- **Carry-Optimal Estermann Theorem ([`carry_estermann.cpp`](carry_estermann.cpp), $n = p + s$, $s \ge 3$ odd squarefree, $N = 10^8$, `0.16 s` census):**
+  - **`99.99284%`** carry-optimal (`49,996,420 / 49,999,998`; **142× fewer exceptions** than Binary Goldbach!), collapsing to **0 exceptions for $w \ge 7$** (`49.70M` evens). Minimal sequence $e_{\mathrm{sf}}(1 \dots 6)$: `6, 12, 306, 602, 39430, 19925258`.
+  - Complete $N = 10^8$ carry-optimal hierarchy: **Estermann ($w_{\mathrm{crit}} = 7$) < Chen ($9$) < Ternary ($11$) < Binary Goldbach ($12$) < Twin-Prime ($18$)**.
+
 ---
 
 ## 4. Information-Theoretic Structure of Minimal Goldbach Witnesses $p_{\min}(n)$

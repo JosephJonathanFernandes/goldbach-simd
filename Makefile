@@ -11,7 +11,7 @@ endif
 
 .PHONY: all test bench clean
 
-all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT) base_b_carry$(EXT) carry_variants$(EXT) covering_improve$(EXT) carry_dual$(EXT) covering_2class$(EXT) nonstandard_carry$(EXT) carryless_k$(EXT) covering_3class$(EXT) carry_comet$(EXT) balanced_ternary_carry$(EXT) gaussian_carry$(EXT) carry_graph$(EXT) carry_romanov_hl$(EXT) flip2_graph$(EXT) eisenstein_carry$(EXT) carry_squares$(EXT) flipk_graph$(EXT) carry_eureka_cubes$(EXT) carry_chen$(EXT)
+all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT) base_b_carry$(EXT) carry_variants$(EXT) covering_improve$(EXT) carry_dual$(EXT) covering_2class$(EXT) nonstandard_carry$(EXT) carryless_k$(EXT) covering_3class$(EXT) carry_comet$(EXT) balanced_ternary_carry$(EXT) gaussian_carry$(EXT) carry_graph$(EXT) carry_romanov_hl$(EXT) flip2_graph$(EXT) eisenstein_carry$(EXT) carry_squares$(EXT) flipk_graph$(EXT) carry_eureka_cubes$(EXT) carry_chen$(EXT) carry_safe_primes$(EXT) flip_baseb_graph$(EXT) carry_estermann$(EXT)
 
 goldbach$(EXT): goldbach.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
@@ -102,5 +102,14 @@ carry_eureka_cubes$(EXT): carry_eureka_cubes.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@
 
 carry_chen$(EXT): carry_chen.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+carry_safe_primes$(EXT): carry_safe_primes.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+flip_baseb_graph$(EXT): flip_baseb_graph.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@
+
+carry_estermann$(EXT): carry_estermann.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
 
