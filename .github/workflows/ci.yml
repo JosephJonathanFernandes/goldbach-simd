@@ -40,6 +40,9 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format flip2_graph.cpp -o flip2_graph
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread eisenstein_carry.cpp -o eisenstein_carry
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_squares.cpp -o carry_squares
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format flipk_graph.cpp -o flipk_graph
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carry_eureka_cubes.cpp -o carry_eureka_cubes
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_chen.cpp -o carry_chen
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
 
       - name: Build (Windows)
@@ -67,6 +70,9 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format flip2_graph.cpp -o flip2_graph.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread eisenstein_carry.cpp -o eisenstein_carry.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_squares.cpp -o carry_squares.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format flipk_graph.cpp -o flipk_graph.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carry_eureka_cubes.cpp -o carry_eureka_cubes.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_chen.cpp -o carry_chen.exe
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline.exe
 
       - name: Verify edge cases and pi(N) self-check (Linux)
@@ -91,6 +97,7 @@ jobs:
           python3 scripts/verify_comet_bt_3class.py
           python3 scripts/verify_gauss_graph_rom.py
           python3 scripts/verify_flip2_eis_sq.py
+          python3 scripts/verify_flipk_chen_cubes.py
           ./baseline 1e6
 
       - name: Verify edge cases and pi(N) self-check (Windows)
@@ -116,4 +123,5 @@ jobs:
           python scripts/verify_comet_bt_3class.py
           python scripts/verify_gauss_graph_rom.py
           python scripts/verify_flip2_eis_sq.py
+          python scripts/verify_flipk_chen_cubes.py
           ./baseline.exe 1e6

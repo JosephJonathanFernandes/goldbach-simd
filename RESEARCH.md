@@ -330,6 +330,20 @@ Counting all carry-optimal prime pairs $G_0(n)$ per even integer up to $10^6$:
 
 ![Eisenstein Goldbach and Zero-Carry Four-Squares Mod-16 Law](figures/eisenstein_and_squares.png)
 
+#### Unified $k$-Bit-Flip Prime Graph Taxonomy, Zero-Carry Eureka/Cubes, and Carry-Optimal Chen's Theorem
+
+- **Unified $k$-Bit-Flip Prime Graph Theorem ([`flipk_graph.cpp`](flipk_graph.cpp), $N = 2^{18}$):**
+  - **$\mathcal{G}_3(2^{18})$ (`0.14 s`):** Jumps all Mod-3 walls and flips Evil $\leftrightarrow$ Odious → **exact `1` connected bipartite component** (`22,999 / 22,999 = 100%`, max dist `6`).
+  - **$\mathcal{G}_4(2^{18})$ (`0.52 s`):** Jumps all Mod-6 walls while preserving $\mathrm{pop}(p) \bmod 2$ → **exact `2` components** (`12,372` Odious = `53.79%`, `10,627` Evil = `46.21%`, max dist `4`).
+- **Zero-Carry Gauss Eureka & Waring Cubes ([`carry_eureka_cubes.cpp`](carry_eureka_cubes.cpp), $N = 10^6$, `< 0.05 s`):**
+  - **Waring Cubes Mod-8 Obstruction Law:** Since every even cube is $\equiv 0 \pmod 8$, **$n \equiv 2, 4, 6 \pmod 8$ fail 100% unconditionally** (`0.00%` each); only `{0, 1, 3, 5, 7} mod 8` are reachable (`2,342` hits = `0.2342%`).
+  - **Gauss Eureka ($\le 3$ triangular numbers):** Hits all 8 classes mod 8 (`33,540` hits = `3.3540%`, `n = 7 mod 8` highest at `8.7%`).
+- **Carry-Optimal Chen's Theorem ([`carry_chen.cpp`](carry_chen.cpp), $n = p + q$, $q \in \mathcal{P}_2$, $N = 10^8$, `0.79 s` census on 12T):**
+  - **`99.96499%`** carry-optimal (`49,982,493 / 49,999,998`; **29× fewer exceptions** than Binary Goldbach!), collapsing to **0 exceptions for $w \ge 9$** (`47.66M` evens).
+  - Minimal Carry-Optimal Chen sequence $c(1 \dots 8)$: `6, 42, 1092, 2202, 6314, 151828, 2139842, 44112514`.
+
+![Carry-Optimal Hierarchy and Unified G_k Taxonomy](figures/chen_and_flipk.png)
+
 ---
 
 ## 4. Information-Theoretic Structure of Minimal Goldbach Witnesses $p_{\min}(n)$
