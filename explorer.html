@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>goldbach-simd — Carry-Optimal Goldbach Research Explorer</title>
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3;
+    --muted: #8b949e; --blue: #58a6ff; --green: #3fb950; --orange: #ffa657;
+    --red: #f78166; --purple: #d2a8ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { padding: 20px 28px; border-bottom: 1px solid var(--border); background: #0b0f14;
+           display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+  header h1 { margin: 0; font-size: 1.35rem; color: var(--text); }
+  header span { color: var(--muted); font-size: 0.9rem; }
+  nav { display: flex; gap: 8px; padding: 12px 28px; border-bottom: 1px solid var(--border); background: var(--card); }
+  nav button { background: transparent; color: var(--muted); border: 1px solid transparent; padding: 8px 16px;
+               border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.92rem; }
+  nav button.active { color: var(--text); background: var(--bg); border-color: var(--border); }
+  main { max-width: 1120px; margin: 24px auto; padding: 0 20px 60px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 18px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  input, select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+                  padding: 9px 12px; font-size: 0.95rem; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  button.primary { background: #238636; color: #fff; border: none; border-radius: 6px; padding: 9px 16px;
+                   font-weight: 600; cursor: pointer; }
+  button.primary:hover { background: #2ea043; }
+  button.chip { background: var(--bg); color: var(--blue); border: 1px solid var(--border); border-radius: 16px;
+                padding: 4px 11px; font-size: 0.82rem; cursor: pointer; font-family: ui-monospace, Consolas, monospace; }
+  button.chip:hover { border-color: var(--blue); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 16px; }
+  .stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat .v { font-size: 1.15rem; font-weight: 700; margin-top: 4px; font-family: ui-monospace, Consolas, monospace; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 14px; font-size: 0.82rem; font-weight: 700; }
+  .badge.ok { background: rgba(63,185,80,0.18); color: var(--green); border: 1px solid rgba(63,185,80,0.4); }
+  .badge.fail { background: rgba(247,129,102,0.18); color: var(--red); border: 1px solid rgba(247,129,102,0.4); }
+  .digits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; font-family: ui-monospace, Consolas, monospace; }
+  .dcell { padding: 5px 8px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); text-align: center; min-width: 34px; }
+  .dcell .pos { font-size: 0.68rem; color: var(--muted); display: block; }
+  .dcell.p { border-color: var(--blue); background: rgba(88,166,255,0.14); color: var(--blue); }
+  .dcell.q { border-color: var(--purple); background: rgba(210,168,255,0.14); color: var(--purple); }
+  .dcell.both { border-color: var(--orange); background: rgba(255,166,87,0.14); color: var(--orange); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num { font-family: ui-monospace, Consolas, monospace; text-align: right; }
+  .seq-box { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tooltip { position: fixed; pointer-events: none; background: #1f242c; border: 1px solid var(--border);
+             padding: 6px 10px; border-radius: 6px; font-size: 0.82rem; display: none; z-index: 10; }
+  canvas { width: 100%; height: 420px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>goldbach-simd — Carry-Optimal Goldbach Research Explorer</h1>
+    <span>Interactive BigInt Decomposer • Phase-Transition Visualizer • Verified Sequences &amp; Dual-Residue Coverings</span>
+  </div>
+  <span style="font-family:ui-monospace,Consolas,monospace;color:var(--green)">100% Client-Side • Exact 64-bit Miller-Rabin</span>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('decomposer', this)">1. Live Decomposer</button>
+  <button onclick="showTab('charts', this)">2. Phase Transitions</button>
+  <button onclick="showTab('sequences', this)">3. Sequences &amp; Coverings</button>
+</nav>
+
+<main>
+  <!-- TAB 1: LIVE DECOMPOSER -->
+  <section id="decomposer" class="panel active">
+    <div class="card">
+      <div class="row">
+        <label>Even n ≥ 6: <input id="nInput" type="text" value="743309774" size="18"></label>
+        <label>Base b:
+          <select id="bInput">
+            <option value="2" selected>Base 2 (Binary)</option>
+            <option value="3">Base 3 (Ternary)</option>
+            <option value="4">Base 4 (Quaternary)</option>
+            <option value="10">Base 10 (Decimal)</option>
+          </select>
+        </label>
+        <button class="primary" onclick="analyze()">Analyze Carry-Optimality</button>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <span style="font-size:0.82rem;color:var(--muted)">Presets:</span>
+        <button class="chip" onclick="loadPreset('743309774', 2)">a(12) = 743,309,774</button>
+        <button class="chip" onclick="loadPreset('4706638234', 2)">a(13) = 4,706,638,234</button>
+        <button class="chip" onclick="loadPreset('27047582238874', 2)">UB(14) = 27.05T</button>
+        <button class="chip" onclick="loadPreset('100000000', 2)">n = 10⁸ (carry-optimal)</button>
+        <button class="chip" onclick="loadPreset('1908206', 10)">Base-10 a₁₀(24) = 1,908,206</button>
+        <button class="chip" onclick="loadPreset('30412246', 3)">Base-3 a₃(14) = 30,412,246</button>
+      </div>
+      <div id="resultArea" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Quick Dual Checks: Zero-Borrow Gap &amp; Carryless Semiprime</h3>
+      <div class="row">
+        <label>Even gap 2k: <input id="gapInput" type="text" value="129022" size="10"></label>
+        <button class="primary" onclick="checkGap()">Find q_min(2k)</button>
+        <span id="gapOut" style="font-family:ui-monospace,Consolas,monospace;color:var(--green)"></span>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <label>Odd semiprime p·q: <input id="semiInput" type="text" value="67108831" size="12"></label>
+        <button class="primary" onclick="checkSemi()">Check Carryless</button>
+        <span id="semiOut" style="font-family:ui-monospace,Consolas,monospace;color:var(--orange)"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: INTERACTIVE PHASE TRANSITIONS -->
+  <section id="charts" class="panel">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;">
+        <h3 style="margin:0">Carry-Optimal Exception Rate (%) vs. Weight / Search Volume (Log Scale, N = 10⁸)</h3>
+        <div class="row">
+          <label><input type="checkbox" id="cBin" checked onchange="drawChart()"> Binary (w≥12)</label>
+          <label><input type="checkbox" id="cTern" checked onchange="drawChart()"> Ternary (w≥11)</label>
+          <label><input type="checkbox" id="cTwin" checked onchange="drawChart()"> Twin (w≥18)</label>
+          <label><input type="checkbox" id="cSG" checked onchange="drawChart()"> SG n≡1 mod 3 (w≥18)</label>
+          <label><input type="checkbox" id="cB10" checked onchange="drawChart()"> Base-10 (log₂D₁₀≥13)</label>
+        </div>
+      </div>
+      <canvas id="phaseCanvas" width="1060" height="420"></canvas>
+      <div id="tip" class="tooltip"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SEQUENCES & DUAL-RESIDUE COVERINGS -->
+  <section id="sequences" class="panel">
+    <div class="card">
+      <h3 style="margin-top:0">Verified Minimal Exception Sequences (click any term to inspect in Tab 1)</h3>
+      <div id="seqContainer"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Sharpened Dual-Residue Covering Bounds vs. Baseline Theorem 2</h3>
+      <table>
+        <thead>
+          <tr><th>Period L</th><th>Primes | (2^L−1)</th><th>Max Weight w</th><th>Best Shift e₀</th>
+              <th style="text-align:right">Baseline L*_w</th><th style="text-align:right">Period Reduction</th><th style="text-align:right">w / ln(L)</th></tr>
+        </thead>
+        <tbody id="covBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+// --- Exact BigInt deterministic 64-bit Miller-Rabin ---
+function modPow(base, exp, mod) {
+  let res = 1n; base %= mod;
+  while (exp > 0n) {
+    if (exp & 1n) res = (res * base) % mod;
+    base = (base * base) % mod;
+    exp >>= 1n;
+  }
+  return res;
+}
+const SMALL_P = [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n];
+function isPrime(n) {
+  if (n < 2n) return false;
+  for (const p of SMALL_P) { if (n === p) return true; if (n % p === 0n) return false; }
+  let d = n - 1n, s = 0;
+  while ((d & 1n) === 0n) { d >>= 1n; s++; }
+  for (const a of [2n, 325n, 9375n, 28178n, 450775n, 9780504n, 1795265022n]) {
+    if (a % n === 0n) continue;
+    let x = modPow(a, d, n);
+    if (x === 1n || x === n - 1n) continue;
+    let comp = true;
+    for (let r = 1; r < s; r++) { x = (x * x) % n; if (x === n - 1n) { comp = false; break; } }
+    if (comp) return false;
+  }
+  return true;
+}
+function digitsBase(x, b) {
+  const B = BigInt(b), out = [];
+  while (x > 0n) { out.push(Number(x % B)); x /= B; }
+  return out;
+}
+function digitSum(x, b) { return digitsBase(x, b).reduce((a, c) => a + c, 0); }
+
+function loadPreset(nStr, b) {
+  document.getElementById('nInput').value = nStr;
+  document.getElementById('bInput').value = String(b);
+  showTab('decomposer', document.querySelector('nav button'));
+  analyze();
+}
+
+function analyze() {
+  const area = document.getElementById('resultArea');
+  let n;
+  try { n = BigInt(document.getElementById('nInput').value.replace(/[,\s_]/g, '')); }
+  catch { area.innerHTML = '<span class="badge fail">Invalid integer</span>'; return; }
+  const b = Number(document.getElementById('bInput').value);
+  if (n < 6n || (n & 1n) === 1n) {
+    area.innerHTML = '<span class="badge fail">Please enter an even integer n ≥ 6</span>'; return;
+  }
+  const M = n - 2n;
+  const digs = digitsBase(M, b);
+  const w = digs.reduce((a, c) => a + c, 0);
+  const cMin = (2 + w - digitSum(n, b)) / (b - 1);
+  let vol = 1n;
+  for (const d of digs) vol *= BigInt(d + 1);
+
+  const B = BigInt(b);
+  const pows = []; let pw = 1n;
+  for (let i = 0; i < digs.length; i++) { pows.push(pw); pw *= B; }
+
+  const MAX_STEPS = 250000;
+  let steps = 0, foundP = null, foundQ = null, foundS = null, exhausted = true;
+  const halfM = M / 2n;
+
+  function dfs(pos, s) {
+    if (foundP !== null || steps >= MAX_STEPS) { if (steps >= MAX_STEPS) exhausted = false; return; }
+    if (pos < 0) {
+      if (s === 0n || s === M) return;
+      steps++;
+      const p = 1n + s, q = 1n + (M - s);
+      if (p <= q && isPrime(p) && isPrime(q)) { foundP = p; foundQ = q; foundS = s; }
+      return;
+    }
+    const dmax = digs[pos], step = pows[pos];
+    for (let d = 0; d <= dmax; d++) {
+      const ns = s + BigInt(d) * step;
+      if (ns > halfM) break;
+      dfs(pos - 1, ns);
+      if (foundP !== null || !exhausted) return;
+    }
+  }
+  if (vol > 2n) dfs(digs.length - 1, 0n);
+
+  let badge = foundP !== null
+    ? `<span class="badge ok">CARRY-OPTIMAL (Δc* = 0)</span>  <span style="margin-left:8px;font-family:ui-monospace,Consolas,monospace">${n} = ${foundP} + ${foundQ}</span>`
+    : (exhausted
+        ? `<span class="badge fail">EXCEPTION (Δc* ≥ 1)</span>  <span style="margin-left:8px;color:var(--muted)">Exhausted all ${steps.toLocaleString()} sub-digit pairs — zero prime pairs!</span>`
+        : `<span class="badge fail">SEARCH CAP REACHED (${MAX_STEPS.toLocaleString()} pairs)</span>`);
+
+  let digHtml = '';
+  if (foundS !== null) {
+    const sDigs = digitsBase(foundS, b);
+    const tDigs = digitsBase(M - foundS, b);
+    digHtml = `<div style="margin-top:14px;font-size:0.85rem;color:var(--muted)">Sub-digit partition of M = n − 2 (MSB → LSB): <span style="color:var(--blue)">p−1</span> / <span style="color:var(--purple)">q−1</span></div><div class="digits">`;
+    for (let i = digs.length - 1; i >= 0; i--) {
+      const sd = sDigs[i] || 0, td = tDigs[i] || 0;
+      const cls = sd > 0 && td > 0 ? 'both' : (sd > 0 ? 'p' : (td > 0 ? 'q' : ''));
+      digHtml += `<div class="dcell ${cls}"><span class="pos">b^${i}</span>${digs[i]}<br><span class="pos">${sd}+${td}</span></div>`;
+    }
+    digHtml += '</div>';
+  }
+
+  area.innerHTML = `
+    <div>${badge}</div>
+    <div class="stats">
+      <div class="stat"><div class="k">Base-${b} Digit Sum w = s_${b}(n−2)</div><div class="v">${w}</div></div>
+      <div class="stat"><div class="k">Min Carries c_min,${b}(n)</div><div class="v">${cMin}</div></div>
+      <div class="stat"><div class="k">Sub-Digit Volume D_${b}(n−2)</div><div class="v">${vol.toString()}</div></div>
+      <div class="stat"><div class="k">Pairs Tested</div><div class="v">${steps.toLocaleString()}</div></div>
+    </div>
+    ${digHtml}
+  `;
+}
+
+function checkGap() {
+  const out = document.getElementById('gapOut');
+  const g = BigInt(document.getElementById('gapInput').value.replace(/[,\s]/g, ''));
+  if (g < 2n || (g & 1n) === 1n) { out.textContent = 'Enter even gap ≥ 2'; return; }
+  for (let q = 3n; q < 20000000n; q += 2n) {
+    if ((q & g) === 0n && isPrime(q) && isPrime(q + g)) {
+      out.textContent = `q_min(${g}) = ${q}  →  ${q + g} − ${q} = ${g} (zero borrows!)`;
+      return;
+    }
+  }
+  out.textContent = 'Not found below 2×10⁷';
+}
+
+function checkSemi() {
+  const out = document.getElementById('semiOut');
+  const n = BigInt(document.getElementById('semiInput').value.replace(/[,\s]/g, ''));
+  let p = 0n, q = 0n;
+  for (let d = 3n; d * d <= n; d += 2n) {
+    if (n % d === 0n) { p = d; q = n / d; break; }
+  }
+  if (!p || !isPrime(p) || !isPrime(q)) { out.textContent = `${n} is not an odd semiprime`; return; }
+  const pop = x => x.toString(2).replace(/0/g, '').length;
+  const ok = pop(n) === pop(p) * pop(q);
+  out.textContent = `${n} = ${p} × ${q} | pop(${n})=${pop(n)}, pop(${p})·pop(${q})=${pop(p)*pop(q)} → ${ok ? 'CARRYLESS!' : 'has carries'}`;
+}
+
+// --- TAB 2: CANVAS CHART ---
+const CURVES = [
+  { id: 'cBin',  name: 'Binary Goldbach (10⁸)',   color: '#58a6ff', pts: [[1,100],[2,96.91],[3,89.60],[4,80.92],[5,65.24],[6,46.53],[7,25.87],[8,9.59],[9,1.85],[10,0.0958],[11,0.00034]] },
+  { id: 'cTern', name: 'Ternary Goldbach (10⁸)',  color: '#3fb950', pts: [[1,100],[2,100],[3,99.61],[4,96.57],[5,87.86],[6,67.80],[7,35.28],[8,8.23],[9,0.353],[10,0.00035]] },
+  { id: 'cTwin', name: 'Twin-Prime Goldbach',     color: '#f78166', pts: [[1,100],[2,98.15],[3,96.58],[4,96.51],[5,95.31],[6,93.61],[7,90.75],[8,86.69],[9,80.10],[10,70.61],[11,56.27],[12,39.41],[13,22.22],[14,9.12],[15,2.15],[16,0.230],[17,0.00483]] },
+  { id: 'cSG',   name: 'Sophie Germain n≡1(3)',   color: '#d2a8ff', pts: [[1,100],[2,100],[3,99.40],[4,98.63],[5,97.93],[6,96.50],[7,94.72],[8,91.78],[9,86.75],[10,78.31],[11,66.37],[12,49.76],[13,29.81],[14,13.08],[15,3.61],[16,0.435],[17,0.0116]] },
+  { id: 'cB10',  name: 'Base-10 (log₂ D₁₀)',      color: '#ffa657', pts: [[1,85.71],[2,89.00],[3,77.71],[4,59.78],[5,39.46],[6,20.06],[7,8.33],[8,2.69],[9,0.757],[10,0.155],[11,0.0116],[12,0.00022]] },
+];
+let renderedPts = [];
+function drawChart() {
+  const cv = document.getElementById('phaseCanvas'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, padL = 68, padR = 24, padT = 24, padB = 46;
+  ctx.clearRect(0, 0, W, H);
+  const xMap = x => padL + ((x - 1) / 17.5) * (W - padL - padR);
+  const yMap = y => padT + ((2.2 - Math.log10(Math.max(y, 1e-4))) / 6.2) * (H - padT - padB);
+
+  ctx.strokeStyle = '#21262d'; ctx.lineWidth = 1; ctx.fillStyle = '#8b949e'; ctx.font = '12px monospace';
+  for (let p = -4; p <= 2; p++) {
+    const y = yMap(Math.pow(10, p));
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillText(p >= 0 ? Math.pow(10, p) + '%' : '10^' + p + '%', 10, y + 4);
+  }
+  for (let x = 1; x <= 18; x++) {
+    const px = xMap(x);
+    ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, H - padB); ctx.stroke();
+    ctx.fillText(String(x), px - 4, H - 18);
+  }
+  renderedPts = [];
+  for (const c of CURVES) {
+    if (!document.getElementById(c.id).checked) continue;
+    ctx.strokeStyle = c.color; ctx.fillStyle = c.color; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    c.pts.forEach(([x, y], i) => {
+      const px = xMap(x), py = yMap(y);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      renderedPts.push({ px, py, name: c.name, x, y, color: c.color });
+    });
+    ctx.stroke();
+    c.pts.forEach(([x, y]) => {
+      ctx.beginPath(); ctx.arc(xMap(x), yMap(y), 4.2, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+}
+document.getElementById('phaseCanvas').addEventListener('mousemove', e => {
+  const rect = e.target.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (e.target.width / rect.width);
+  const my = (e.clientY - rect.top) * (e.target.height / rect.height);
+  let best = null, bd = 18;
+  for (const p of renderedPts) {
+    const d = Math.hypot(p.px - mx, p.py - my);
+    if (d < bd) { bd = d; best = p; }
+  }
+  const tip = document.getElementById('tip');
+  if (best) {
+    tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY - 12) + 'px';
+    tip.innerHTML = `<strong style="color:${best.color}">${best.name}</strong><br>w / log₂D = ${best.x} → <b>${best.y}% fail</b>`;
+  } else tip.style.display = 'none';
+});
+
+// --- TAB 3: SEQUENCES & COVERINGS ---
+const SEQS = [
+  { title: 'Binary Goldbach a(1..13)', base: 2, vals: [6,12,52,62,188,1448,5342,14992,105274,689072,21852554,743309774,4706638234] },
+  { title: 'Base-3 Goldbach a₃(2,4..14)', base: 3, vals: [6,98,304,556,6004,44398,30412246] },
+  { title: 'Base-4 Goldbach a₄(1..15)', base: 4, vals: [6,70,14,132,52,62,1332,628,1592,39684,12688,138836,1983252,3164368,20132372] },
+  { title: 'Base-10 Goldbach a₁₀(1..24)', base: 10, vals: [12,1012,32,402,304,152,306,3502,128,1506,3010,806,906,20806,2708,46008,6508,40088,90606,8068,240098,909006,902086,1908206] },
+  { title: 'Ternary Goldbach t(1..10)', base: 0, vals: [11,9,17,109,319,955,7483,31683,1365579,32810115] },
+  { title: 'Twin-Prime Goldbach a_T(1..17)', base: 2, vals: [6,12,40,56,96,368,976,1534,1984,7164,15352,48096,65516,497662,1570778,4128116,24362304] },
+  { title: 'Lemoine b(2..11) (n≡3 mod 4)', base: 0, vals: [11,43,59,619,1147,1847,42551,112939,1241231,28644883] },
+  { title: 'Carryless Semiprimes (first 25)', base: 0, vals: [15,51,85,95,111,119,123,187,219,221,335,365,411,447,485,511,629,655,685,697,771,831,879,959,965] },
+];
+const COV = [
+  [4, 2, 9, 2, '12', '3.0×', '6.49'],
+  [8, 3, 15, 5, '60', '7.5×', '7.21'],
+  [12, 4, 27, 0, '3,960', '330×', '10.87'],
+  [24, 6, 63, 22, '240,360,120', '10,015,005×', '19.82'],
+  [120, 14, 99, 46, '19,709,529,840', '164,246,082×', '20.68'],
+  [180, 19, 135, 34, '88,791,431,929,200', '493,285,732,940×', '26.00'],
+];
+document.getElementById('seqContainer').innerHTML = SEQS.map(s => `
+  <div style="margin-bottom:14px">
+    <strong>${s.title}</strong>
+    <div class="seq-box">${s.vals.map(v =>
+      s.base ? `<button class="chip" onclick="loadPreset('${v}', ${s.base})">${v}</button>`
+             : `<span class="chip" style="color:var(--muted);cursor:default">${v}</span>`).join('')}
+    </div>
+  </div>`).join('');
+document.getElementById('covBody').innerHTML = COV.map(r =>
+  `<tr><td>${r[0]}</td><td>${r[1]}</td><td><b>${r[2]}</b></td><td>${r[3]}</td>
+   <td class="num">${r[4]}</td><td class="num" style="color:var(--green)"><b>${r[5]}</b></td><td class="num">${r[6]}</td></tr>`).join('');
+
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'charts') drawChart();
+}
+analyze();
+</script>
+</body>
+</html>

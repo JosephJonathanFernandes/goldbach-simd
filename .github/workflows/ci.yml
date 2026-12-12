@@ -26,6 +26,8 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread base_b_carry.cpp -o base_b_carry
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_variants.cpp -o carry_variants
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread research_suite.cpp -o research_suite
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format covering_improve.cpp -o covering_improve
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_dual.cpp -o carry_dual
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
 
       - name: Build (Windows)
@@ -39,6 +41,8 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread base_b_carry.cpp -o base_b_carry.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_variants.cpp -o carry_variants.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread research_suite.cpp -o research_suite.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format covering_improve.cpp -o covering_improve.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_dual.cpp -o carry_dual.exe
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline.exe
 
       - name: Verify edge cases and pi(N) self-check (Linux)
@@ -58,6 +62,7 @@ jobs:
           ./gosper_hunt 11 5e7 4
           python3 scripts/verify_nmin.py
           python3 scripts/verify_variants.py
+          python3 scripts/verify_dual_and_covering.py
           ./baseline 1e6
 
       - name: Verify edge cases and pi(N) self-check (Windows)
@@ -78,4 +83,5 @@ jobs:
           ./gosper_hunt.exe 11 5e7 4
           python scripts/verify_nmin.py
           python scripts/verify_variants.py
+          python scripts/verify_dual_and_covering.py
           ./baseline.exe 1e6

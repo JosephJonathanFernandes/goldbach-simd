@@ -260,6 +260,28 @@ The class $n \equiv 2 \pmod 8$ is the hardest at every weight (e.g. 16.98% fail 
 
 ![Carry-Optimal Phase Transition Across Variants](figures/variants_phase_transition.png)
 
+#### Sharpened Dual-Residue Covering Bounds ([`covering_improve.cpp`](covering_improve.cpp))
+
+For any period $L$, every odd prime $\ell \mid (2^L - 1)$ satisfies $\mathrm{ord}_\ell(2) \mid L$. Choosing an arbitrary shift $e_0 \in \{0, \dots, L - 1\}$ in $n = 2 + \sum_{i=1}^w 2^{k_i L + e_0}$ lets each prime $\ell$ cover **two** residue classes of $r \pmod \ell$ ($p = 1 + s$ via $r \equiv -2^{-e_0}$ and $q = 1 + (M - s)$ via $r \equiv w + 2^{-e_0}$), slashing constructive periods by up to **$4.93 \times 10^{11}\times$** over baseline Theorem 2 (independently verified in [`scripts/verify_dual_and_covering.py`](scripts/verify_dual_and_covering.py)):
+
+| Period $L$ | Primes $\ell \mid (2^L - 1)$ | Max Weight $w$ | Best Shift $e_0$ | Baseline $L_w^*$ | Period Reduction | $w / \ln L$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| `4` | 2 (`3, 5`) | **9** (39 bits!) | `2` | `12` | `3.0×` | `6.49` |
+| `8` | 3 (`3, 5, 17`) | **15** (118 bits!) | `5` | `60` | `7.5×` | `7.21` |
+| `12` | 4 (`3, 5, 7, 13`) | **27** | `0` | `3,960` | `330×` | `10.87` |
+| `24` | 6 | **63** | `22` | `240,360,120` | `1.00 × 10⁷×` | `19.82` |
+| `120` | 14 | **99** | `46` | `19,709,529,840` | `1.64 × 10⁸×` | `20.68` |
+| `180` | 19 | **135** | `34` | `88,791,431,929,200` | **`4.93 × 10¹¹×`** | **`26.00`** |
+
+#### Subtraction & Multiplication Duals ([`carry_dual.cpp`](carry_dual.cpp), $N = 10^8$, `< 1 s` on 12T)
+
+- **Zero-Borrow Prime Differences ($p - q = 2k$, $q \& 2k = 0$):** All **100,000 / 100,000** even gaps $2k \le 200{,}000$ verified (`0` missing, `0.071 s`), largest minimal witness `q_min(129,022) = 10,487,809` (`p = 10,616,831`). First 20 terms $q_{\min}(2k)$: `5, 3, 17, 3, 37, 17, 17, 3, 5, 3, 457, 5, 5, 3, 97, 5, 13, 11, 89, 3`.
+- **1-Bit-Flip Prime Pairs ($(q, q \vert 2^a) \le 10^8$):** Across $a = 1 \dots 20$, pair counts stay invariant at `~220,300` (ratio `0.9966..1.0012` vs `a = 1`: `220,419`), matching half the Hardy–Littlewood twin-prime constant.
+- **Carryless ("Polynomial-Like") Semiprimes ($\mathrm{pop}(p \cdot q) = \mathrm{pop}(p)\mathrm{pop}(q)$, i.e. $p \cdot q = \mathrm{clmul}(p, q)$):** Exactly **`29,842 / 14,426,124` (`0.20686%`)** of odd semiprimes $\le 10^8$ are carryless (`0.025 s`), record weight `25` at `67,108,831 = 31 × 2,164,801`. First 25 terms:
+  `15, 51, 85, 95, 111, 119, 123, 187, 219, 221, 335, 365, 411, 447, 485, 511, 629, 655, 685, 697, 771, 831, 879, 959, 965`.
+
+*(Try any of these interactively in **[`explorer.html`](explorer.html)** — zero-dependency client-side BigInt decomposer, phase-transition visualizer, and sequence browser!)*
+
 ---
 
 ## 4. Information-Theoretic Structure of Minimal Goldbach Witnesses $p_{\min}(n)$
