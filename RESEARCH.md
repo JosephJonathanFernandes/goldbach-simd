@@ -316,6 +316,20 @@ Counting all carry-optimal prime pairs $G_0(n)$ per even integer up to $10^6$:
 
 ![Gaussian Goldbach and 1-Bit-Flip Graph Mod-3 Disconnection](figures/gaussian_and_graph.png)
 
+#### Hamming-2 Prime Graphs ($\mathcal{G}_{\le 2}, \mathcal{G}_2$), Eisenstein Goldbach, and Zero-Carry Four-Squares
+
+- **Hamming-2 Prime Graphs ([`flip2_graph.cpp`](flip2_graph.cpp), $N = 2^{20}$, `0.10 s`):**
+  - **$\mathcal{G}_{\le 2}(2^{20})$:** Jumping over Mod-3 walls with 2-bit flips makes the graph **100.0000% connected** (`1` component of all `82,024` odd primes, `0` isolated, max distance from `p = 3` drops from `39` in $\mathcal{G}_1$ to **`10`**!).
+  - **$\mathcal{G}_2(2^{20})$ — Evil/Odious + Mod-6 Disconnection Theorem:** Exact 2-bit flips preserve $\mathrm{pop}(p) \bmod 2$ and shift $d(p)$ by $\{-2, 0, +2\}$. Evil primes merge into $\{-4, -2, 0, 2, 4\}$ via $p = 3$ (`38,438` primes), while Odious primes cannot cross $d \equiv 3 \pmod 6$, shattering into trapped strips $\{-1, 1\}$ (`39,561`, min `7`), $\{5, 7\}$ (`3,018`, min `1109`), and $\{-7, -5\}$ (`964`, min `2731`) — `6` total components, `0` isolated!
+- **Zero-Carry Eisenstein Goldbach in $\mathbb{Z}[\omega]$ ([`eisenstein_carry.cpp`](eisenstein_carry.cpp), $N = 10^7$, `1.93 s` on 12T):**
+  - Fixed $b = 1$ ($a^2 - a + 1$ and $c^2 + c + 1$ prime, $a \& c = 0$): **94.76222%** carry-optimal (`0` exceptions for $w \ge 12$ across `2.02M` evens), with a **2.2:1 mod-3 boost** (`2.92%` fail for $n \equiv 0 \pmod 3$ vs `6.69% / 6.11%`). Minimal sequence $e_1(1 \dots 11)$: `4, 20, 38, 60, 230, 380, 1756, 5846, 23374, 63790, 1177474`.
+  - Unrestricted odd $b \ge 1$ ($N = 2 \times 10^5$): **99,983 / 99,983 (`100%`, `0` failures)** for $\mathrm{pop}(n) \ge 2$ ($\max b_{\min} = 549$ at `n = 139,264`).
+- **Zero-Carry Lagrange 4-Squares Obstruction Law & $p + k^2$ ([`carry_squares.cpp`](carry_squares.cpp)):**
+  - Because every square $\bmod\, 16 \in \{0, 1, 4, 9\}$, **10 of 16 residue classes mod 16 fail 100% unconditionally** for pairwise bit-disjoint sums of ANY number of squares! Only `{0, 1, 4, 5, 9, 13} mod 16` are reachable (`49.26%` hit rate in active classes, `18.4724%` overall at $N = 10^6$).
+  - Zero-carry $n = p + k^2$ ($k \ge 2$ even, $p \& k^2 = 0$, $N = 10^7$): **`79.82219%`** representable (`84.12%` for $n \equiv 5, 7 \pmod 8$ vs `75.52%` for $n \equiv 1, 3 \pmod 8$).
+
+![Eisenstein Goldbach and Zero-Carry Four-Squares Mod-16 Law](figures/eisenstein_and_squares.png)
+
 ---
 
 ## 4. Information-Theoretic Structure of Minimal Goldbach Witnesses $p_{\min}(n)$
