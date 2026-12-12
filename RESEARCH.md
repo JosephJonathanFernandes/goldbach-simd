@@ -354,7 +354,17 @@ Counting all carry-optimal prime pairs $G_0(n)$ per even integer up to $10^6$:
   - **Base 10:** **`99.9936%`** giant component (`78,492 / 78,497`, max dist `9`, max deg `22` at `p = 11`); the **5** isolated vertices are the exact Base-10 **digitally delicate primes** $\le 10^6$ (`OEIS A050249`): `294001, 505447, 584141, 604171, 971767`.
 - **Carry-Optimal Estermann Theorem ([`carry_estermann.cpp`](carry_estermann.cpp), $n = p + s$, $s \ge 3$ odd squarefree, $N = 10^8$, `0.16 s` census):**
   - **`99.99284%`** carry-optimal (`49,996,420 / 49,999,998`; **142× fewer exceptions** than Binary Goldbach!), collapsing to **0 exceptions for $w \ge 7$** (`49.70M` evens). Minimal sequence $e_{\mathrm{sf}}(1 \dots 6)$: `6, 12, 306, 602, 39430, 19925258`.
-  - Complete $N = 10^8$ carry-optimal hierarchy: **Estermann ($w_{\mathrm{crit}} = 7$) < Chen ($9$) < Ternary ($11$) < Binary Goldbach ($12$) < Twin-Prime ($18$)**.
+  - Complete $N = 10^8$ carry-optimal hierarchy: **Estermann ($w_{\mathrm{crit}} = 7$) < Chen ($9$) < Ternary ($11$) < Binary Goldbach ($12$) < Sexy ($16$) < Twin/Cousin ($18$)**.
+
+#### Prime Constellations (Cousin/Sexy), Quaternary $e$-Optimality, and Generalized Lemoine
+
+- **Cousin ($|p - p'| = 4$) & Sexy ($|p - p'| = 6$) Primes ([`carry_prime_constellations.cpp`](carry_prime_constellations.cpp), $N = 10^8$, 12T):**
+  - **Cousin primes (`62.4 s`):** `64.73140%` carry-optimal, **`w_crit = 18`** (`86` exceptions at `w = 17` vs Twin's `85`), matching Twin primes' Hardy–Littlewood density. Minimal sequence $a_{\mathrm{cousin}}(1 \dots 17)$: `6, 8, 46, 62, 160, 192, 496, 1784, 1792, 4064, 12256, 32632, 97216, 392926, 1014704, 4120058, 32460278`.
+  - **Sexy primes (`18.9 s`):** `85.95772%` carry-optimal, **`w_crit = 16`** (`45` exceptions at `w = 15`, `0` for $w \ge 16$) — **exact `-2` shift** predicted by Hardy–Littlewood's $2\times$ prime density ($\implies 4\times$ pair density $\implies -\log_2 4 = -2$). Minimal sequence $a_{\mathrm{sexy}}(1 \dots 15)$: `6, 8, 40, 62, 188, 416, 880, 992, 7868, 7928, 49012, 129782, 1423838, 3880412, 14497718`.
+- **Quaternary Goldbach ($n = p_1 + p_2 + p_3 + p_4$) & Euler's $e$-Optimality of $k = 3$ ([`carry_quaternary.cpp`](carry_quaternary.cpp), $N = 10^7$, `0.73 s`):**
+  - Because $k / \ln k$ is uniquely minimized among integers at **$k = 3$** ($3/\ln 3 = 2.731 < 4/\ln 4 = 2/\ln 2 = 2.885$), Ternary ($k = 3$) outperforms Quaternary ($k = 4$): at $N = 10^7$, Quaternary has `53` exceptions at `w = 10` (`0.00674%`, `92.865%` optimal, `0` for $w \ge 11$), whereas Ternary at $N = 10^8$ (10× larger) has only `16` (`0.00035%`). Minimal sequence $q_4(1 \dots 10)$: `12, 14, 18, 34, 114, 750, 1782, 7888, 55772, 3709340`.
+- **Unified Generalized Lemoine Dichotomy ($n = p + 2^m q$, $p \& 2^m q = 0$, [`carry_gen_lemoine.cpp`](carry_gen_lemoine.cpp), $N = 10^7$):**
+  - Across all $m = 1, 2, 3, 4$, bits $c = (n \gg m) \& 3$ obey an exact dichotomy: **`c = 0` fails `100.00%`**, **`c = 2` fails `86.72%`** ($q = 2$ only), and active classes $c \in \{1, 3\}$ exhibit an exact linear threshold **`w_crit(m) = 10 + m`** (`11, 12, 13, 14`).
 
 ---
 

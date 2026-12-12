@@ -46,6 +46,9 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_safe_primes.cpp -o carry_safe_primes
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format flip_baseb_graph.cpp -o flip_baseb_graph
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_estermann.cpp -o carry_estermann
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_prime_constellations.cpp -o carry_prime_constellations
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_quaternary.cpp -o carry_quaternary
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_gen_lemoine.cpp -o carry_gen_lemoine
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
 
       - name: Build (Windows)
@@ -79,6 +82,9 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_safe_primes.cpp -o carry_safe_primes.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format flip_baseb_graph.cpp -o flip_baseb_graph.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_estermann.cpp -o carry_estermann.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_prime_constellations.cpp -o carry_prime_constellations.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_quaternary.cpp -o carry_quaternary.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_gen_lemoine.cpp -o carry_gen_lemoine.exe
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline.exe
 
       - name: Verify edge cases and pi(N) self-check (Linux)
@@ -96,15 +102,7 @@ jobs:
           ./lemoine_carry theorem
           ./base_b_carry theorem
           ./gosper_hunt 11 5e7 4
-          python3 scripts/verify_nmin.py
-          python3 scripts/verify_variants.py
-          python3 scripts/verify_dual_and_covering.py
-          python3 scripts/verify_advanced.py
-          python3 scripts/verify_comet_bt_3class.py
-          python3 scripts/verify_gauss_graph_rom.py
-          python3 scripts/verify_flip2_eis_sq.py
-          python3 scripts/verify_flipk_chen_cubes.py
-          python3 scripts/verify_safe_baseb_est.py
+          python3 scripts/verify_all.py
           ./baseline 1e6
 
       - name: Verify edge cases and pi(N) self-check (Windows)
@@ -123,13 +121,5 @@ jobs:
           ./lemoine_carry.exe theorem
           ./base_b_carry.exe theorem
           ./gosper_hunt.exe 11 5e7 4
-          python scripts/verify_nmin.py
-          python scripts/verify_variants.py
-          python scripts/verify_dual_and_covering.py
-          python scripts/verify_advanced.py
-          python scripts/verify_comet_bt_3class.py
-          python scripts/verify_gauss_graph_rom.py
-          python scripts/verify_flip2_eis_sq.py
-          python scripts/verify_flipk_chen_cubes.py
-          python scripts/verify_safe_baseb_est.py
+          python scripts/verify_all.py
           ./baseline.exe 1e6

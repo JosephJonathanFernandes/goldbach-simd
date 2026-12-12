@@ -16,6 +16,7 @@ VERIFIERS = [
     "scripts/verify_flip2_eis_sq.py",
     "scripts/verify_flipk_chen_cubes.py",
     "scripts/verify_safe_baseb_est.py",
+    "scripts/verify_const_quat_genlem.py",
     "scripts/audit_and_package.py",
 ]
 
