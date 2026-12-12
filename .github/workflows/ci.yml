@@ -34,6 +34,9 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread covering_3class.cpp -o covering_3class
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_comet.cpp -o carry_comet
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread balanced_ternary_carry.cpp -o balanced_ternary_carry
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread gaussian_carry.cpp -o gaussian_carry
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carry_graph.cpp -o carry_graph
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_romanov_hl.cpp -o carry_romanov_hl
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
 
       - name: Build (Windows)
@@ -55,6 +58,9 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread covering_3class.cpp -o covering_3class.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_comet.cpp -o carry_comet.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread balanced_ternary_carry.cpp -o balanced_ternary_carry.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread gaussian_carry.cpp -o gaussian_carry.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carry_graph.cpp -o carry_graph.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_romanov_hl.cpp -o carry_romanov_hl.exe
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline.exe
 
       - name: Verify edge cases and pi(N) self-check (Linux)
@@ -77,6 +83,7 @@ jobs:
           python3 scripts/verify_dual_and_covering.py
           python3 scripts/verify_advanced.py
           python3 scripts/verify_comet_bt_3class.py
+          python3 scripts/verify_gauss_graph_rom.py
           ./baseline 1e6
 
       - name: Verify edge cases and pi(N) self-check (Windows)
@@ -100,4 +107,5 @@ jobs:
           python scripts/verify_dual_and_covering.py
           python scripts/verify_advanced.py
           python scripts/verify_comet_bt_3class.py
+          python scripts/verify_gauss_graph_rom.py
           ./baseline.exe 1e6

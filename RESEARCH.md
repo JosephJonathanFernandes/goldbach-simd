@@ -301,6 +301,21 @@ Counting all carry-optimal prime pairs $G_0(n)$ per even integer up to $10^6$:
 
 *(Try any of these interactively in **[`explorer.html`](explorer.html)** — zero-dependency client-side BigInt decomposer, phase-transition visualizer, and sequence browser!)*
 
+#### Gaussian Primes, 1-Bit-Flip Prime Graph $\mathcal{G}_1$, and Zero-Carry Romanov/Stern
+
+- **Zero-Carry Gaussian Goldbach in $\mathbb{Z}[i]$ ([`gaussian_carry.cpp`](gaussian_carry.cpp), $N = 10^7$, `2.27 s` on 12T):**
+  - Writing even $n = (a + bi) + ((n - a) - bi)$ with $a \& (n - a) = 0$ and both $a^2 + b^2, (n - a)^2 + b^2$ prime:
+  - **Fixed $b = 1$ (Landau's $a^2 + 1$ primes):** **93.88100%** carry-optimal (`0` exceptions for $w = \mathrm{pop}(n) \ge 13$ across `1.25M` evens). Minimal sequence $g_1(1 \dots 12)$: `4, 10, 50, 54, 218, 374, 886, 3982, 23922, 58298, 255548, 5027718`.
+  - **Unrestricted odd $b \ge 1$ ($N = 2 \times 10^5$):** **99,983 / 99,983** (`100%`, `0` failures) for $\mathrm{pop}(n) \ge 2$; max $b_{\min} = 345$ at `n = 67,584`.
+- **Mod-3 Disconnection Theorem for the 1-Bit-Flip Prime Graph $\mathcal{G}_1$ ([`carry_graph.cpp`](carry_graph.cpp), $N = 2^{24}$, `0.92 s`):**
+  - Connecting odd primes $p, q$ iff $\mathrm{pop}(p \oplus q) = 1$, every prime $p > 3$ has signed bit-parity imbalance $d(p) = w_{\text{even}}(p) - w_{\text{odd}}(p) \equiv p \not\equiv 0 \pmod 3$, and each edge shifts $d(p)$ by $\pm 1$. Therefore **no path can ever cross any non-zero multiple of 3**: $\mathcal{G}_1(\infty)$ shatters into **infinitely many disconnected components** indexed by the strips $\{3k + 1, 3k + 2\}$, with **$p = 3$ ($d = 0$) as the unique bridge** merging $\{-2, -1\}$ and $\{1, 2\}$.
+  - In $\mathcal{G}_1(2^{24})$ (`1,077,870` primes, `1,056,856` edges, mean deg `1.961`): central $p = 3$ component = **`701,893` (`65.12%`, max distance `39`)**, trapped $\{4, 5\}$ strip (min `277`) = **`108,067`**, isolated prime islands = **`134,420` (`12.47%`)** starting `1553, 2333, 2371, 2999, 3181, ...`, max degree = **`10`** at **`p = 46,349 (0xB50D)`**.
+- **Zero-Carry Romanov & Stern/Goldbach-II ([`carry_romanov_hl.cpp`](carry_romanov_hl.cpp), `< 1 s` on 12T):**
+  - **Zero-Carry Romanov ($n = p + 2^a$, $p \& 2^a = 0$):** Converges to a non-trivial limiting positive density near $1 - e^{-1/\ln 2} \approx 76.37\%$ (`75.20%` at $10^6$, `74.18%` at $10^7$, **`73.69256%`** at $10^8$).
+  - **Zero-Carry Stern ($n = p + 2k^2$, $p \& 2k^2 = 0$, $N = 10^7$):** **`81.82839%`** representable (`85.74%` for $n \equiv 3, 7 \pmod 8$ vs `77.92%` for $n \equiv 1, 5 \pmod 8$), collapsing to `0.00%` failure at $w = 20$.
+
+![Gaussian Goldbach and 1-Bit-Flip Graph Mod-3 Disconnection](figures/gaussian_and_graph.png)
+
 ---
 
 ## 4. Information-Theoretic Structure of Minimal Goldbach Witnesses $p_{\min}(n)$

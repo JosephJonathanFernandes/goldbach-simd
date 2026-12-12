@@ -24,3 +24,7 @@ covering_3class.exe
 carry_comet.exe
 balanced_ternary_carry.exe
 *.csv
+
+gaussian_carry.exe
+carry_graph.exe
+carry_romanov_hl.exe
