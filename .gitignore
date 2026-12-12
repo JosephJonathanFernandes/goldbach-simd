@@ -19,3 +19,8 @@ carry_dual.exe
 covering_2class.exe
 nonstandard_carry.exe
 carryless_k.exe
+
+covering_3class.exe
+carry_comet.exe
+balanced_ternary_carry.exe
+*.csv

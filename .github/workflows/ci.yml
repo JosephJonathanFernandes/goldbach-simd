@@ -31,6 +31,9 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format covering_2class.cpp -o covering_2class
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread nonstandard_carry.cpp -o nonstandard_carry
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format carryless_k.cpp -o carryless_k
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread covering_3class.cpp -o covering_3class
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_comet.cpp -o carry_comet
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread balanced_ternary_carry.cpp -o balanced_ternary_carry
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
 
       - name: Build (Windows)
@@ -49,6 +52,9 @@ jobs:
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format covering_2class.cpp -o covering_2class.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread nonstandard_carry.cpp -o nonstandard_carry.exe
           g++ -O3 -march=native -std=c++17 -Wall -Wno-format carryless_k.cpp -o carryless_k.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread covering_3class.cpp -o covering_3class.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_comet.cpp -o carry_comet.exe
+          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread balanced_ternary_carry.cpp -o balanced_ternary_carry.exe
           g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline.exe
 
       - name: Verify edge cases and pi(N) self-check (Linux)
@@ -70,6 +76,7 @@ jobs:
           python3 scripts/verify_variants.py
           python3 scripts/verify_dual_and_covering.py
           python3 scripts/verify_advanced.py
+          python3 scripts/verify_comet_bt_3class.py
           ./baseline 1e6
 
       - name: Verify edge cases and pi(N) self-check (Windows)
@@ -92,4 +99,5 @@ jobs:
           python scripts/verify_variants.py
           python scripts/verify_dual_and_covering.py
           python scripts/verify_advanced.py
+          python scripts/verify_comet_bt_3class.py
           ./baseline.exe 1e6

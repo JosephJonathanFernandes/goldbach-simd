@@ -11,7 +11,7 @@ endif
 
 .PHONY: all test bench clean
 
-all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT) base_b_carry$(EXT) carry_variants$(EXT) covering_improve$(EXT) carry_dual$(EXT) covering_2class$(EXT) nonstandard_carry$(EXT) carryless_k$(EXT)
+all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT) base_b_carry$(EXT) carry_variants$(EXT) covering_improve$(EXT) carry_dual$(EXT) covering_2class$(EXT) nonstandard_carry$(EXT) carryless_k$(EXT) covering_3class$(EXT) carry_comet$(EXT) balanced_ternary_carry$(EXT)
 
 goldbach$(EXT): goldbach.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
@@ -67,4 +67,13 @@ nonstandard_carry$(EXT): nonstandard_carry.cpp
 
 carryless_k$(EXT): carryless_k.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@
+
+covering_3class$(EXT): covering_3class.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+carry_comet$(EXT): carry_comet.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
+
+balanced_ternary_carry$(EXT): balanced_ternary_carry.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
 

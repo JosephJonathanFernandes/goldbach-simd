@@ -273,12 +273,22 @@ For any period $L$, every odd prime $\ell \mid (2^L - 1)$ satisfies $\mathrm{ord
 | `120` | 14 | **99** | `46` | `19,709,529,840` | `1.64 × 10⁸×` | `20.68` |
 | `180` | 19 | **135** | `34` | `88,791,431,929,200` | **`4.93 × 10¹¹×`** | **`26.00`** |
 
-- **2-Class Coverings ([`covering_2class.cpp`](covering_2class.cpp)):** Splitting the $w$ bits across two residue classes $\{e_0, e_1\} \pmod L$ cuts constructive bit-lengths nearly in half (beating 1-class on 24 of 27 weights $w = 4 \dots 30$). Notably, **`L = 4 {0, 3}`** is optimal for $w = 4 \dots 8$ (explaining theoretically why `a(13)` and `UB(14)` live in `mod 4 {0, 3}`!), `L = 8 {5, 6}` covers $w = 10$ in **39 bits** (`+74` bits saved), `L = 12 {9, 10}` covers $w = 14$ in **83 bits** (`+85` bits saved), and `L = 24 {3, 4}` covers $w = 30$ in **365 bits** (`+347` bits saved).
+- **2-Class & 3-Class Coverings ([`covering_2class.cpp`](covering_2class.cpp), [`covering_3class.cpp`](covering_3class.cpp)):** Splitting the $w$ bits across two residue classes $\{e_0, e_1\} \pmod L$ cuts constructive bit-lengths nearly in half (beating 1-class on 24 of 27 weights $w = 4 \dots 30$), with **`L = 4 {0, 3}`** optimal for $w = 4 \dots 8$ (explaining theoretically why `a(13)` and `UB(14)` live in `mod 4 {0, 3}`!). Extending to **3 residue classes** (`covering_3class.cpp`, 4,276 triples on 12T) sets **11 further records** for $w = 11 \dots 24$, including **sub-64-bit constructive exceptions** at $w = 11$ (`51` bits), $w = 12$ (`60` bits), and $w = 13$ (`62` bits), plus $w = 15$ in `85` bits (`+33` bits saved) and $w = 24$ in `214` bits (`+60` bits saved).
 
-#### Non-Standard Numeration Systems ([`nonstandard_carry.cpp`](nonstandard_carry.cpp), $N = 10^7$, `< 0.8 s` on 12T)
+#### Carry-Optimal Goldbach Comet $G_0(n)$ ([`carry_comet.cpp`](carry_comet.cpp), $N = 10^6$, `1.18 s` on 12T)
+
+Counting all carry-optimal prime pairs $G_0(n)$ per even integer up to $10^6$:
+- **Peak:** $G_0(983{,}040) = \mathbf{5{,}763}$ (`0xF0000`, $w = 18$); $G_0(6 \dots 50) = 0, 1, 0, 0, 0, 2, 0, 1, 1, 2, 0, 1, 1, 2, 0, 0, 0, 1, 0, 1, 1, 3, 0$.
+- **Hardy–Littlewood 2:1 Band Ratio:** Normalized $\rho_0(n) = G_0(n)\ln^2 n / 2^{w-1}$ averages **`8.0503`** for $n \equiv 0 \pmod 6$ vs **`3.9988`** for $n \equiv 2 \pmod 6$ (ratio **`2.0132`**).
+- **Period-3 Bit-Parity Imbalance Oscillation:** Grouping by $|w_{\text{even}} - w_{\text{odd}}|$ (which governs $1 + s \bmod 3$) reveals a sharp period-3 oscillation: `4.03, 5.78, 6.56, 3.95, 5.47, 7.38, 4.14, 5.03, 8.59` for imbalances `0..8`.
+
+![Carry-Optimal Goldbach Comet](figures/carry_comet.png)
+
+#### Non-Standard Numeration Systems ([`nonstandard_carry.cpp`](nonstandard_carry.cpp), [`balanced_ternary_carry.cpp`](balanced_ternary_carry.cpp), $N = 10^7$)
 
 - **Zeckendorf (Fibonacci) Base:** Every $n$ has a unique non-adjacent Fibonacci sum $Z(n)$; **86.82921%** of evens $\le 10^7$ admit a strictly zero-carry partition $Z(p) \sqcup Z(q) = Z(n)$ with **0 exceptions for $w_Z \ge 12$** (`460,011` evens). Minimal sequence $z(1 \dots 11)$: `8, 6, 12, 80, 122, 554, 2200, 4174, 35038, 190028, 1542376`.
 - **Negabinary (Base $-2$):** **92.79414%** carry-optimal (`0` exceptions for $w_{-2} \ge 16$). Negative odd-position weights $(-2)^{2j+1}$ prune negative submasks and create a non-monotone failure wave at $w = 7 \to 8$ and $w = 10 \to 11$. Minimal sequence $a_{-2}(1 \dots 15)$: `6, 10, 8, 24, 88, 152, 348, 1396, 1448, 21852, 87406, 87404, 349788, 1400116, 5592428`.
+- **Balanced Ternary ($\{-1, 0, +1\}$) — Unconditional Obstruction Theorem:** Every prime $p > 3$ requires a non-zero units trit $d_0 \neq 0$, so in any support-disjoint balanced ternary partition $n = p + q$, at most one summand can avoid divisibility by $3$. Thus **100% of all solutions MUST use $p = 3$**, collapsing carry-optimality to **density 0** (`4.43120%` at $10^7$) with closed-form minimal exceptions $a_{\mathrm{BT}}(2k) = (3^{2k-1} + 1)/2$ for $k \ge 2$: `6, 14, 122, 1094, 9842, 88574, 797162, 7174454`.
 
 #### Subtraction & Multiplication Duals ([`carry_dual.cpp`](carry_dual.cpp), [`carryless_k.cpp`](carryless_k.cpp), `< 1 s`)
 
