@@ -1,6 +1,6 @@
-# OEIS Submission Dossier (`goldbach-simd`)
+# Candidate OEIS Sequence Drafts (`goldbach-simd`)
 
-Ready-to-submit entries for the [On-Line Encyclopedia of Integer Sequences (OEIS)](https://oeis.org), backed by exact proofs and reproducible C++/Python verifiers in this repository.
+Draft entries for the [On-Line Encyclopedia of Integer Sequences (OEIS)](https://oeis.org) (pending prior-art checks and external review), backed by proofs and independent C++/Python verifiers in this repository.
 
 ---
 

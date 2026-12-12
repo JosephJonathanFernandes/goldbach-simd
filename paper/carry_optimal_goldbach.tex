@@ -241,8 +241,8 @@ Our C++ engine (\texttt{goldbach.cpp}, \texttt{research\_suite.cpp}) combines: (
 
 \subsection{Lemoine's Conjecture to $10^{12}$ and Twin-Prime Goldbach to $10^{11}$}
 \begin{itemize}
-    \item \textbf{Lemoine's Conjecture ($n = p + 2q$, odd $n \ge 7$)}~\cite{lemoine1895}: Verified deterministically for all $5 \times 10^{11}$ odd integers in $[7, 10^{12} + 1]$ in $277.8\,\text{s}$ ($1.80\text{B odds/s}$, $0$ fallbacks; $10^{10}$ in $1.146\,\text{s}$). Largest minimal $q$ up to $10^{12}$: $q = 3079$ at $n = 853{,}036{,}242{,}229 = 853{,}036{,}236{,}071 + 2 \cdot 3079$.
-    \item \textbf{Twin-Prime Goldbach ($n = p + q$, both $p, q$ twin primes)}: Verified across all $5 \times 10^{10}$ even integers up to $10^{11}$ in $413.3\,\text{s}$ ($121.0\text{M evens/s}$, $0$ fallbacks) via bit-parallel twin extraction $T = B \mathbin{\&} ((B \ll 1) \mathbin{|} (B \gg 1))$. Exactly $34$ exceptions exist, the largest being $n = 4208$; the largest minimal twin witness up to $10^{11}$ is $p = 414{,}769$ at $n = 35{,}984{,}652{,}098$.
+    \item \textbf{Lemoine's Conjecture ($n = p + 2q$, odd $n \ge 7$)}~\cite{lemoine1895}: Independently verified deterministically for all $5 \times 10^{11}$ odd integers in $[7, 10^{12} + 1]$ in $277.8\,\text{s}$ ($1.80\text{B odds/s}$, $0$ fallbacks; $10^{10}$ in $1.146\,\text{s}$; prior literature has verified up to $10^{13}$). Largest minimal $q$ up to $10^{12}$: $q = 3079$ at $n = 853{,}036{,}242{,}229 = 853{,}036{,}236{,}071 + 2 \cdot 3079$.
+    \item \textbf{Twin-Prime Goldbach ($n = p + q$, both $p, q$ twin primes)}: Independently confirmed OEIS \texttt{A007534} across all $5 \times 10^{10}$ even integers in $[4, 10^{11}]$ in $413.3\,\text{s}$ ($121.0\text{M evens/s}$, $0$ fallbacks) via bit-parallel twin extraction $T = B \mathbin{\&} ((B \ll 1) \mathbin{|} (B \gg 1))$. Exactly $34$ exceptions exist in $[4, 10^{11}]$ ($35$ positive even exceptions including $n = 2$), the largest being $n = 4208$; the largest minimal twin witness up to $10^{11}$ is $p = 414{,}769$ at $n = 35{,}984{,}652{,}098$.
 \end{itemize}
 
 \subsection{Information Theory of Minimal Goldbach Witnesses ($N = 10^{10}$)}

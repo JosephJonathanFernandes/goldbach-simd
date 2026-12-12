@@ -8,7 +8,7 @@ Using the AVX2 byte-aligned segmented bucket sieve engine developed in [`goldbac
 
 **Conjecture (Lemoine 1895 / Levy 1963):** Every odd integer $n \ge 7$ can be expressed as $n = p + 2q$ where $p$ and $q$ are primes.
 
-While standard Goldbach has been verified to $4 \times 10^{18}$, systematic deterministic verification of Lemoine's conjecture in standard literature historically stopped around $10^9$–$10^{10}$. Because shifting an odd-only prime bitmap by $2q$ is simply a bit-offset of $q$ bits, our 4-prime fused AVX2 kernel verifies Lemoine's conjecture at **1.80–4.36 billion odd numbers/second**.
+Early computational verifications of Lemoine's conjecture reached $10^9$ (Corbitt) and $10^{10}$, with more recent published work extending verification to $10^{13}$. Because shifting an odd-only prime bitmap by $2q$ is simply a bit-offset of $q$ bits, our 4-prime fused AVX2 kernel independently verifies Lemoine's conjecture up to $10^{12}$ at **1.80–4.36 billion odd numbers/second** on a single consumer CPU.
 
 ### Results (12 threads, deterministic, 0 fallbacks)
 
@@ -35,7 +35,7 @@ and runs the same 4-prime fused AVX2 check over twin-prime witnesses.
 
 ### Results ($N = 10^{11}$, 50 billion evens, 413.288 s, 121.0 M evens/s, 0 fallbacks)
 
-- **Total exceptions up to $10^{11}$:** still exactly **34** even numbers.
+- **Total exceptions in $[4, 10^{11}]$:** exactly **34** even numbers (independently confirming OEIS `A007534`, which lists 35 positive even exceptions including `n = 2`, previously verified to $10^{11}$).
 - **Largest exception:** `n = 4208` (last 10 exceptions: `1268, 1354, 1356, 1358, 3244, 3246, 3248, 4204, 4206, 4208` — note the mod-6 exception triples).
 - **Zero exceptions** exist in $(4208, 10^{11}]$.
 - **Largest minimal twin-prime witness up to $10^{11}$:** `35,984,652,098 = 414,769 + 35,984,237,329` (148× larger than standard Goldbach's $p_{\min} = 2803$ at $10^{11}$).
@@ -220,7 +220,7 @@ For odd $n \ge 7$, $2q = q \ll 1$ has bit 0 clear while $p$ is odd, so $\mathrm{
 11, 43, 59, 619, 1147, 1847, 42551, 112939, 1241231, 28644883
 ```
 
-Ready-to-submit OEIS entries for all three sequences are formatted in **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)**.
+Candidate OEIS sequence drafts (pending prior-art checks and external review) are formatted in **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)**.
 
 #### Three Further Variants ([`carry_variants.cpp`](carry_variants.cpp), verified in [`scripts/verify_variants.py`](scripts/verify_variants.py))
 

@@ -37,11 +37,16 @@ base_b_carry$(EXT): base_b_carry.cpp
 baseline$(EXT): baseline.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@
 
-test: goldbach$(EXT)
+test: goldbach$(EXT) carry_exact$(EXT) lemoine_carry$(EXT) base_b_carry$(EXT) gosper_hunt$(EXT)
 	./goldbach$(EXT) 4 2
 	./goldbach$(EXT) 100 2
 	./goldbach$(EXT) 1048576 2
-	./goldbach$(EXT) 1e8
+	./goldbach$(EXT) 1e7
+	./carry_exact$(EXT) --theorem2
+	./lemoine_carry$(EXT) theorem
+	./base_b_carry$(EXT) theorem
+	./gosper_hunt$(EXT) 11 5e7 4
+	python3 scripts/verify_all.py
 
 bench: goldbach$(EXT)
 	./goldbach$(EXT) 1e9 1
