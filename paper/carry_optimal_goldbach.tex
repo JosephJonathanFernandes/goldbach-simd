@@ -22,7 +22,7 @@
 \maketitle
 
 \begin{abstract}
-We introduce the \emph{Goldbach Binary Carry Excess} $\Delta_c^*(n) = \min_{p+q=n} \operatorname{carries}(p, q) - v_2(n)$, measuring the minimum number of binary carries beyond the unavoidable $2$-adic lower bound $v_2(n)$ required to express an even integer $n \ge 6$ as a sum of two odd primes. We prove an exact bit-level characterization: $\Delta_c^*(n) = 0$ if and only if $p = 1 \mathbin{|} s$ and $q = 1 \mathbin{|} ((n - 2) \oplus s)$ for some proper binary submask $s \subset n - 2$. As immediate corollaries, we establish infinite exception families at binary weight $w = \operatorname{popcount}(n - 2) \in \{1, 2\}$ linked directly to Fermat primes. Using exact submask enumeration across all $5 \times 10^8$ even integers up to $10^9$, we observe a sharp phase transition in $w$: carry-optimality rises to $99.5972\%$ at $10^9$, with a single exception at $w = 12$ ($n = 743{,}309{,}774 = \texttt{0x2C4E01CE}$ out of $50.78$ million integers) and zero exceptions across all $378.76$ million integers with $w \ge 13$. Alongside this result, we present a cache-blocked AVX2 segmented bucket sieve engine achieving $4.33 \times 10^9$ even numbers/sec, which we apply to verify Lemoine's conjecture ($n = p + 2q$) deterministically to $10^{12}$, Twin-Prime Goldbach to $10^{10}$, and the information-theoretic structure of minimal Goldbach witnesses across $5 \times 10^9$ even integers.
+We introduce the \emph{Goldbach Binary Carry Excess} $\Delta_c^*(n) = \min_{p+q=n} \operatorname{carries}(p, q) - v_2(n)$, measuring the minimum number of binary carries beyond the unavoidable $2$-adic lower bound $v_2(n)$ required to express an even integer $n \ge 6$ as a sum of two odd primes. We prove an exact bit-level characterization: $\Delta_c^*(n) = 0$ if and only if $p = 1 \mathbin{|} s$ and $q = 1 \mathbin{|} ((n - 2) \oplus s)$ for some proper binary submask $s \subset n - 2$. As immediate corollaries, we establish infinite exception families at binary weight $w = \operatorname{popcount}(n - 2) \in \{1, 2\}$ linked directly to Fermat primes, and prove an unconditional covering theorem yielding $W_{\max}(N) \ge (1 - o(1))\ln\ln N$ (generalized to arbitrary base $b \ge 2$ with $W_{\max}^{(b)}(N) \ge (\frac{2}{b} - o(1))\ln\ln N$). Using exact submask enumeration across all $5 \times 10^8$ even integers up to $10^9$, we observe a sharp phase transition in $w$: carry-optimality rises to $99.5972\%$ at $10^9$, with a single exception at $w = 12$ ($n = 743{,}309{,}774 = \texttt{0x2C4E01CE}$ out of $50.78$ million integers) and zero exceptions across all $378.76$ million integers with $w \ge 13$. We further extend the theory to Lemoine, ternary, twin-prime, Sophie Germain, and residue-class partitions. Alongside these results, we present a cache-blocked AVX2 segmented bucket sieve engine achieving $4.33 \times 10^9$ even numbers/sec, which we apply to verify Lemoine's conjecture ($n = p + 2q$) deterministically to $10^{12}$, Twin-Prime Goldbach to $10^{11}$, and the information-theoretic structure of minimal Goldbach witnesses across $5 \times 10^9$ even integers.
 \end{abstract}
 
 \section{Introduction}
@@ -64,7 +64,7 @@ Equality $\operatorname{carries}(p, q) = k$ holds if and only if no further carr
 Let $w = \operatorname{pop}(n - 2)$. There are exactly $2^{w-1} - 1$ unordered odd pairs $\{p, q\}$ with $p, q > 1$ achieving $\operatorname{carries}(p, q) = v_2(n)$. In particular:
 \begin{enumerate}
     \item If $w = 1$ (i.e., $n = 2^a + 2$ for $a \ge 2$), there are zero valid pairs, so $\Delta_c^*(2^a + 2) \ge 1$ unconditionally.
-    \item If $w = 2$ and $n = 2^a + 2^b + 2$ ($a > b \ge 2$), the unique valid pair is $(2^b + 1, 2^a + 1)$; hence $\Delta_c^*(n) = 0$ if and only if both $2^a + 1$ and $2^b + 1$ are Fermat primes.
+    \item If $w = 2$ and $n = 2^a + 2^b + 2$ ($a > b \ge 1$), the unique valid pair is $(2^b + 1, 2^a + 1)$; hence $\Delta_c^*(n) = 0$ if and only if both $2^a + 1$ and $2^b + 1$ are Fermat primes.
 \end{enumerate}
 \end{corollary}
 
@@ -125,6 +125,12 @@ Using \texttt{carry\_variants.cpp} (12 threads), with every new term cross-check
     \item \textbf{Sophie Germain primes.} Since SG primes $p > 3$ satisfy $p \equiv 2 \pmod 3$, every $n \equiv 0 \pmod 3$ with $n > 6$ fails unconditionally, and $n \equiv 2 \pmod 3$ succeeds only through $p = 3$. Only $n \equiv 1 \pmod 3$ shows a phase transition (no exceptions for $w \ge 18$ below $10^8$).
     \item \textbf{Forced residues.} The low bits of $n - 2$ determine the witness classes: $n \equiv 2 \pmod 8$ forces $p \equiv q \equiv 1 \pmod 8$, and $n \equiv 0 \pmod 4$ forces $\{p, q\} \equiv \{1, 3\} \pmod 4$. The class $(3,3) \bmod 4$ never occurs. At $N = 10^9$, $n \equiv 2 \pmod 8$ is the hardest residue class at every weight. Minimal witnesses show a Chebyshev-type bias: $p \equiv 2 \pmod 3$ occurs $49.64\%$ of the time versus $45.25\%$ for $p \equiv 1 \pmod 3$.
 \end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{../figures/variants_phase_transition.png}
+\caption{Carry-optimal phase transition across variants at $N = 10^8$: ternary Goldbach ($w_{\text{crit}} = 11$), binary Goldbach ($w_{\text{crit}} = 12$), twin-prime Goldbach ($w_{\text{crit}} = 18$), and Sophie Germain primes for $n \equiv 1 \pmod 3$ ($w_{\text{crit}} = 18$).}
+\end{figure}
 
 \subsection{Universal Base-$b$ Carry-Optimal Goldbach Theory}
 Let $s_b(x) = \sum_i d_i$ denote the base-$b$ digit sum of $x = \sum_i d_i b^i$ ($0 \le d_i < b$), and write $s \preceq_b M$ if every base-$b$ digit of $s$ satisfies $s_i \le M_i$. By Kummer's theorem in arbitrary base $b \ge 2$, $\operatorname{carries}_b(p, q) = (s_b(p) + s_b(q) - s_b(p + q))/(b - 1)$.

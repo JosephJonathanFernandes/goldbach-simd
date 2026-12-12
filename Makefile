@@ -11,7 +11,7 @@ endif
 
 .PHONY: all test bench clean
 
-all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT) base_b_carry$(EXT)
+all: goldbach$(EXT) baseline$(EXT) research_suite$(EXT) carry_exact$(EXT) gosper_hunt$(EXT) lemoine_carry$(EXT) orbit_hunt$(EXT) base_b_carry$(EXT) carry_variants$(EXT)
 
 goldbach$(EXT): goldbach.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
@@ -48,8 +48,8 @@ bench: goldbach$(EXT)
 	./goldbach$(EXT) 1e10
 
 clean:
-	rm -f goldbach goldbach.exe baseline baseline.exe *.ckpt
+	rm -f goldbach goldbach.exe baseline baseline.exe research_suite research_suite.exe carry_exact carry_exact.exe gosper_hunt gosper_hunt.exe lemoine_carry lemoine_carry.exe orbit_hunt orbit_hunt.exe base_b_carry base_b_carry.exe carry_variants carry_variants.exe *.ckpt
 
-carry_variants: carry_variants.cpp
-	$(CXX) $(CXXFLAGS) carry_variants.cpp -o carry_variants
+carry_variants$(EXT): carry_variants.cpp
+	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
 

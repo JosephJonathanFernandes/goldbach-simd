@@ -248,4 +248,62 @@ plt.tight_layout()
 plt.savefig("figures/base_b_phase_transition.png")
 plt.close()
 
-print("Generated all 5 figures in figures/")
+# ---------------------------------------------------------------------------
+# Figure 6: Carry-Optimal Phase Transition Across Variants at N = 10^8
+# (Ternary vs Binary vs Twin-Prime vs Sophie Germain n = 1 mod 3)
+# ---------------------------------------------------------------------------
+w_tern = np.arange(1, 11)
+fail_tern = np.array([
+    100.0, 100.0, 99.61180, 96.57217, 87.86153,
+    67.79612, 35.28210, 8.22773, 0.35274, 0.00035
+])
+w_twin = np.arange(1, 18)
+fail_twin = np.array([
+    100.0, 98.14815, 96.58385, 96.51084, 95.31495,
+    93.61350, 90.75370, 86.68857, 80.09846, 70.60762,
+    56.26912, 39.41043, 22.21834, 9.11802, 2.15026,
+    0.22991, 0.00483
+])
+w_sg1 = np.arange(1, 18)
+fail_sg1 = np.array([
+    100.0, 100.0, 99.4012, 98.6261, 97.9301,
+    96.4954, 94.7238, 91.7759, 86.7542, 78.3052,
+    66.3659, 49.7605, 29.8062, 13.0842, 3.6052,
+    0.4354, 0.0116
+])
+
+fig, ax = plt.subplots(figsize=(9.5, 5.2), dpi=160)
+ax.semilogy(w_tern, fail_tern, "^-", color="#3fb950", lw=2.3, ms=6.5,
+            label=r"Ternary Goldbach ($p_1+p_2+p_3$, $\sim 3^w/6$): 0 exc. for $w \geq 11$")
+ax.semilogy(w_1e8, fail_1e8, "o-", color="#58a6ff", lw=2.3, ms=6.5,
+            label=r"Binary Goldbach ($p+q$, $2^{w-1}$): 0 exc. for $w \geq 12$")
+ax.semilogy(w_twin, fail_twin, "s-", color="#f78166", lw=2.3, ms=6.0,
+            label=r"Twin-Prime Goldbach ($\sim 2^{w-1}/\ln^4 n$): 0 exc. for $w \geq 18$")
+ax.semilogy(w_sg1, fail_sg1, "D--", color="#d2a8ff", lw=2.0, ms=5.5,
+            label=r"Sophie Germain ($n \equiv 1\ \mathrm{mod}\ 3$, $\sim 2^{w-1}/\ln^4 n$): 0 exc. for $w \geq 18$")
+
+ax.axvline(10.5, color="#3fb950", ls=":", lw=1.2, alpha=0.7)
+ax.axvline(11.5, color="#58a6ff", ls=":", lw=1.2, alpha=0.7)
+ax.axvline(17.5, color="#f78166", ls=":", lw=1.2, alpha=0.7)
+
+ax.annotate(
+    "Sparse prime density\n(1/ln² n)² shifts threshold\nfrom w=12 → w=18",
+    xy=(17, 0.00483), xytext=(12.2, 2e-3),
+    arrowprops=dict(arrowstyle="->", color="#ffa657", lw=1.6),
+    fontsize=9.2, color="#ffa657",
+    bbox=dict(boxstyle="round,pad=0.35", fc="#1f242c", ec="#ffa657", lw=1)
+)
+
+ax.set_xlim(0.6, 19.2)
+ax.set_ylim(1e-4, 220)
+ax.set_xticks(range(1, 20))
+ax.set_xlabel(r"Binary Weight $w = \mathrm{popcount}(M)$  ($M = n - 2$ for binary, $n - 3$ for ternary)")
+ax.set_ylabel("Carry-Optimal Exception Rate (%) — Log Scale")
+ax.set_title(r"Carry-Optimal Phase Transition Across Variants ($N = 10^8$): $w_{\mathrm{crit}} = 11$ vs $12$ vs $18$")
+ax.grid(True, which="both")
+ax.legend(loc="lower left", facecolor="#0d1117", edgecolor="#30363d", fontsize=8.8)
+plt.tight_layout()
+plt.savefig("figures/variants_phase_transition.png")
+plt.close()
+
+print("Generated all 6 figures in figures/")

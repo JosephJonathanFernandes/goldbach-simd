@@ -258,6 +258,8 @@ As a result, the naive minimal-exception sequence is just $3 \cdot 2^k$ and $2^k
 
 The class $n \equiv 2 \pmod 8$ is the hardest at every weight (e.g. 16.98% fail at $w = 8$, against 9.30% for $n \equiv 0 \pmod 8$). Among minimal carry-optimal witnesses, $p \equiv 2 \pmod 3$ (49.64%) beats $p \equiv 1 \pmod 3$ (45.25%), a Chebyshev-type bias. By $p \bmod 8$ the split is 48.65% / 23.21% / 21.47% / 6.67% for classes 1 / 3 / 5 / 7.
 
+![Carry-Optimal Phase Transition Across Variants](figures/variants_phase_transition.png)
+
 ---
 
 ## 4. Information-Theoretic Structure of Minimal Goldbach Witnesses $p_{\min}(n)$
