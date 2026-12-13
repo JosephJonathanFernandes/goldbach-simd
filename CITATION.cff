@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or the carry-optimal Goldbach research notes, please cite this repository."
+type: software
+title: "goldbach-simd"
+version: "0.1.0-draft"
+license: MIT
+repository-code: "https://github.com/JosephJonathanFernandes/goldbach-simd"
+authors:
+  - family-names: "Fernandes"
+    given-names: "Joseph Jonathan"
+keywords:
+  - "goldbach-conjecture"
+  - "lemoine-conjecture"
+  - "segmented-sieve"
+  - "avx2"
+  - "number-theory"
