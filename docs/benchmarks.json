@@ -1,0 +1,60 @@
+{
+  "utc_timestamp": "2026-12-13T16:28:02.142761+00:00",
+  "hardware": {
+    "cpu_model": "12th Gen Intel(R) Core(TM) i5-1235U",
+    "logical_threads": 12,
+    "ram_gb": 15.7,
+    "os": "Windows-11-10.0.26300-SP0",
+    "compiler": "g++ (MinGW.org GCC-6.3.0-1) 6.3.0",
+    "git_commit": "77f1da2"
+  },
+  "build_flags": "-O3 -std=c++14 -Wall -Wextra -Wpedantic -Werror -Iinclude src/goldbach.cpp -o build/goldbach.exe",
+  "results": [
+    {
+      "N": 100000000,
+      "label": "$10^8$",
+      "baseline_1t_s": 6.082,
+      "baseline_ram_note": "125 MB RAM",
+      "goldbach_1t_s": 0.223,
+      "goldbach_mt_s": 0.163,
+      "goldbach_threads": 12,
+      "throughput_mt": "307 M evens/s",
+      "simd": "avx2",
+      "pi": 5761455,
+      "record_p": 1093,
+      "record_n": 60119912
+    },
+    {
+      "N": 1000000000,
+      "label": "$10^9$",
+      "baseline_1t_s": 65.946,
+      "baseline_ram_note": "125 MB RAM",
+      "goldbach_1t_s": 1.956,
+      "goldbach_mt_s": 0.359,
+      "goldbach_threads": 12,
+      "throughput_mt": "**1.39 B evens/s**",
+      "simd": "avx2",
+      "pi": 50847534,
+      "record_p": 1789,
+      "record_n": 721013438
+    },
+    {
+      "N": 10000000000,
+      "label": "$10^{10}$",
+      "baseline_1t_s": null,
+      "baseline_ram_note": "1.25 GB RAM",
+      "goldbach_1t_s": 24.257,
+      "goldbach_mt_s": 3.143,
+      "goldbach_threads": 12,
+      "throughput_mt": "**1.59 B evens/s**",
+      "simd": "avx2",
+      "pi": 455052511,
+      "record_p": 1877,
+      "record_n": 7473202036
+    }
+  ],
+  "primesieve": {
+    "available": false,
+    "reason": "primesieve CLI not installed on benchmark host"
+  }
+}

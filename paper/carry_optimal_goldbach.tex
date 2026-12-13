@@ -226,10 +226,10 @@ $10$ & $99.95952\%$ & $20{,}242$  & $4{,}800$ ($n = 95{,}101{,}036$) & $\lfloor 
 \caption{Sharp binary-weight phase transition of global Carry-Optimal Goldbach exceptions at $N = 10^8$ and $N = 10^9$.}
 \end{figure}
 
-By the Prime Number Theorem, the expected number of carry-optimal prime pairs for weight $w$ scales as $\Theta(2^{w-1} / \ln^2 n)$, giving a critical threshold $w_{\text{crit}}(n) \approx 2 \log_2 \ln n$. Because a typical integer $\le N$ has $w \approx \frac{1}{2}\log_2 N \gg 2\log_2 \ln N$, we propose:
+By the Prime Number Theorem heuristic (assuming approximate independence of submask prime candidates), the expected number of carry-optimal prime pairs for weight $w$ scales as $\Theta(2^{w-1} / \ln^2 n)$, suggesting a typical threshold $w_{\text{crit}}(n) \approx 2 \log_2 \ln n$ (while secondary $\log_2 w + \log_2 \ln\ln N$ terms yield a steeper finite-$N$ empirical OLS slope of $5.12$ over $w = 2 \dots 13$). Because a typical integer $\le N$ has $w \approx \frac{1}{2}\log_2 N \gg 2\log_2 \ln N$, we propose the following unproved asymptotic conjecture (combining the heuristic with Theorem~\ref{thm:allw}):
 
-\begin{conjecture}[Sharp $\Theta(\ln \ln N)$ Threshold for Carry-Optimal Goldbach]
-Combined with Theorem~\ref{thm:allw}, the extremal exception weight $W_{\max}(N)$ has exact order $\Theta(\ln \ln N)$; specifically, there exists a constant $C > 0$ such that every even integer $n$ with $\operatorname{pop}(n - 2) > \frac{2}{\ln 2} \ln \ln n + C$ satisfies $\Delta_c^*(n) = 0$, bracketing $W_{\max}(N)$ within a factor of $2.89$:
+\begin{conjecture}[Heuristic $\Theta(\ln \ln N)$ Threshold for Carry-Optimal Goldbach]
+Combined with Theorem~\ref{thm:allw}, the extremal exception weight $W_{\max}(N)$ is conjectured to have exact order $\Theta(\ln \ln N)$; specifically, under the PNT heuristic, every even integer $n$ with $\operatorname{pop}(n - 2) > \frac{2}{\ln 2} \ln \ln n + C$ (for a sufficiently large constant $C > 0$) satisfies $\Delta_c^*(n) = 0$, bracketing $W_{\max}(N)$ asymptotically within a factor of $2.89$:
 \[
 \bigl(1 - o(1)\bigr)\ln \ln N \;\le\; W_{\max}(N) \;\stackrel{\text{conj.}}{\le}\; \Bigl(\frac{2}{\ln 2} + o(1)\Bigr)\ln \ln N.
 \]
@@ -246,10 +246,10 @@ Our C++ engine (\texttt{goldbach.cpp}, \texttt{research\_suite.cpp}) combines: (
 \end{itemize}
 
 \subsection{Information Theory of Minimal Goldbach Witnesses ($N = 10^{10}$)}
-Across $5 \times 10^9$ even integers up to $10^{10}$ ($38.1\,\text{s}$):
+Across $4{,}999{,}475{,}713$ even integers in $[1{,}048{,}576, 10^{10}]$ ($38.1\,\text{s}$), using the plug-in estimator over $256$ bins for $H(p_{\min})$ ($\le \log_2 256 = 8.0\text{ bits}$) and $32$ bins for lag-$1$ transitions ($\le H^{(32)}(X_t) \le 5.0\text{ bits}$; Miller--Madow bias-corrected $H_{\mathrm{MM}}$ and block-bootstrap $95\%$ CIs verified independently at $N = 10^7$):
 \begin{itemize}
     \item Unconditional Shannon entropy $H(p_{\min}) = 4.8616\text{ bits}$ (up $+0.181\text{ bits}$ from $10^9$).
-    \item \textbf{Super-mod-6 lag-$1$ mutual information:} $I(p_{\min}(n); p_{\min}(n+2)) = 1.5872\text{ bits} > \log_2 3 = 1.5850\text{ bits}$, driven by deterministic twin-prime witness propagation $(n + 2) - (p + 2) = n - p$.
+    \item \textbf{Lag-$1$ mutual information exceeding the $n \bmod 6$ baseline:} $I(p_{\min}(n); p_{\min}(n+2)) = 1.5872\text{ bits} > \log_2 3 = 1.5850\text{ bits}$ (bounded above by the $32$-bin marginal entropy $H^{(32)} \le 5.0\text{ bits}$), driven by twin-prime witness propagation $(n + 2) - (p + 2) = n - p$.
     \item \textbf{Chebyshev mod-6 witness inversion:} $p = 31$ ($4.0373\%$) occurs more frequently as $p_{\min}(n)$ than the smaller prime $p = 29$ ($3.9865\%$), due to the asymmetry of primes $\equiv 5$ vs.\ $1 \pmod 6$ below $31$~\cite{granville2006}.
 \end{itemize}
 
