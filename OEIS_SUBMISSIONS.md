@@ -1,6 +1,6 @@
 # Candidate OEIS Sequence Drafts (`goldbach-simd`)
 
-Draft entries for the [On-Line Encyclopedia of Integer Sequences (OEIS)](https://oeis.org) (pending prior-art checks and external review), backed by proofs and independent C++/Python verifiers in this repository.
+Draft entries for the [On-Line Encyclopedia of Integer Sequences (OEIS)](https://oeis.org) (pending prior-art checks and external review), backed by proofs, live OEIS lookups (`0` existing matches in [`docs/prior_art.md`](docs/prior_art.md)), and independent Python/Numba verification (`scripts/verify_oeis_programs.py`, `scripts/verify_nmin.py`, `scripts/verify_a1_to_a13_independent.py`). All `%S` terms listed below have been computationally verified (not extrapolated beyond verified bounds).
 
 ---
 
@@ -78,7 +78,7 @@ Draft entries for the [On-Line Encyclopedia of Integer Sequences (OEIS)](https:/
           s = (s - 1) & lo
       return True
 
-  print([n for n in range(6, 340, 2) if is_A_exception(n)])
+  print([n for n in range(6, 334, 2) if is_A_exception(n)])
   ```
 - **Keywords (`%K`):** `nonn,base`
 - **Author (`%A`):** Joseph Jonathan Fernandes, 2026.
@@ -98,5 +98,29 @@ Draft entries for the [On-Line Encyclopedia of Integer Sequences (OEIS)](https:/
   - Since $2q$ has bit 0 clear and $p$ is odd, $\mathrm{carries}(p, 2q) = \mathrm{A000120}(p) + \mathrm{A000120}(q) - \mathrm{A000120}(n) \ge 0$, with equality iff $p \& 2q = 0$.
   - For $n \equiv 1 \pmod 8$, no zero-carry Lemoine partition ever exists (100% fail); for $n \equiv 5 \pmod 8$, zero-carry holds iff $n - 4$ is prime ($q = 2$). Only $n \equiv 3 \pmod 4$ exhibits a binary-weight phase transition, with $b(w) < \infty$ for all $w \ge 2$ proved via a covering construction (`lemoine_carry theorem`).
   - $b(12) > 10^8$ (zero exceptions across all 18,461,445 integers $n \equiv 3 \pmod 4 \le 10^8$ with $w \ge 12$).
+- **Python Program (`%o`):**
+  ```python
+  from sympy import isprime
+
+  def has_zero_lemoine(n):
+      M = n - 1
+      if (M & 4) and isprime(n - 4):
+          return True
+      R = M & ~2
+      s = R
+      while s:
+          if s != R and isprime((2 | s) >> 1) and isprime(1 | (M ^ (2 | s))):
+              return True
+          s = (s - 1) & R
+      return False
+
+  def b(w):
+      n = 7
+      while True:
+          if n % 4 == 3 and (n - 1).bit_count() == w and not has_zero_lemoine(n):
+              return n
+          n += 4
+  ```
+- **Cross-references (`%Y`):** Cf. `A046927`, `A000120`.
 - **Keywords (`%K`):** `nonn,base,hard,more`
 - **Author (`%A`):** Joseph Jonathan Fernandes, 2026.

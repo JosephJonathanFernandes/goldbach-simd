@@ -8,6 +8,7 @@ import sys
 
 VERIFIERS = [
     "scripts/verify_nmin.py",
+    "scripts/verify_oeis_programs.py",
     "scripts/verify_theorems_bruteforce.py",
     "scripts/verify_entropy_stats.py",
     "scripts/verify_variants.py",

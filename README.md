@@ -74,7 +74,7 @@ Supported range: `[4, 2^64 - 16386]`. CLI syntax:
 
 ## Reproduce
 
-Run the automated correctness suite, C++ smoke tests, and 13 independent verification suites:
+Run the automated correctness suite, C++ smoke tests, and 14 independent verification suites:
 
 ```bash
 make test
