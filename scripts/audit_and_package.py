@@ -16,6 +16,8 @@ def main():
         "docs/README.md",
         "docs/prior_art.md",
         "docs/verification.md",
+        "docs/blog_avx2_sieve.md",
+        "docs/RELEASE.md",
         "paper/README.md",
     )
     for md in md_files:
@@ -27,7 +29,8 @@ def main():
             img = m.group(1)
             if img.startswith(("http://", "https://")):
                 continue
-            assert os.path.exists(img), f"Missing image {img} in {md}"
+            rel = os.path.normpath(os.path.join(os.path.dirname(md), img))
+            assert os.path.exists(rel) or os.path.exists(img), f"Missing image {img} in {md}"
         print(f"MD audit OK: {md}")
 
     # 2. Audit LaTeX paper syntax, unescaped &, labels, BibTeX citations, and figures
