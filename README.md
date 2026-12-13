@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/JosephJonathanFernandes/goldbach-simd/actions/workflows/ci.yml/badge.svg)](https://github.com/JosephJonathanFernandes/goldbach-simd/actions/workflows/ci.yml)
 [![Live Explorer](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2ea44f)](https://josephjonathanfernandes.github.io/goldbach-simd/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25160796.svg)](https://doi.org/10.5281/zenodo.25160796)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 > **Status:** Preprint draft — results not yet independently reviewed. | **Interactive Demo:** **[Launch Carry-Optimal Explorer](https://josephjonathanfernandes.github.io/goldbach-simd/)** (hosted from [`explorer.html`](explorer.html))

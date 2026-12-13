@@ -3,6 +3,7 @@ message: "If you use this software or the carry-optimal Goldbach research notes,
 type: software
 title: "goldbach-simd"
 version: "0.1.0-draft"
+doi: "10.5281/zenodo.25160796"
 license: MIT
 repository-code: "https://github.com/JosephJonathanFernandes/goldbach-simd"
 authors:
