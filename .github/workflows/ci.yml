@@ -18,108 +18,56 @@ jobs:
       - name: Build (Linux)
         if: runner.os == 'Linux'
         run: |
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread goldbach.cpp -o goldbach
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_exact.cpp -o carry_exact
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread gosper_hunt.cpp -o gosper_hunt
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread lemoine_carry.cpp -o lemoine_carry
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread orbit_hunt.cpp -o orbit_hunt
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread base_b_carry.cpp -o base_b_carry
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_variants.cpp -o carry_variants
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread research_suite.cpp -o research_suite
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format covering_improve.cpp -o covering_improve
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_dual.cpp -o carry_dual
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format covering_2class.cpp -o covering_2class
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread nonstandard_carry.cpp -o nonstandard_carry
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carryless_k.cpp -o carryless_k
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread covering_3class.cpp -o covering_3class
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_comet.cpp -o carry_comet
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread balanced_ternary_carry.cpp -o balanced_ternary_carry
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread gaussian_carry.cpp -o gaussian_carry
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carry_graph.cpp -o carry_graph
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_romanov_hl.cpp -o carry_romanov_hl
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format flip2_graph.cpp -o flip2_graph
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread eisenstein_carry.cpp -o eisenstein_carry
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_squares.cpp -o carry_squares
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format flipk_graph.cpp -o flipk_graph
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carry_eureka_cubes.cpp -o carry_eureka_cubes
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_chen.cpp -o carry_chen
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_safe_primes.cpp -o carry_safe_primes
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format flip_baseb_graph.cpp -o flip_baseb_graph
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_estermann.cpp -o carry_estermann
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_prime_constellations.cpp -o carry_prime_constellations
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_quaternary.cpp -o carry_quaternary
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_gen_lemoine.cpp -o carry_gen_lemoine
-          g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
+          mkdir -p build
+          for f in src/*.cpp research/*/*.cpp; do
+            name=$(basename "$f" .cpp)
+            g++ -O3 -march=native -std=c++17 -Wall -Wno-format -Iinclude -pthread "$f" -o "build/$name"
+          done
 
       - name: Build (Windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         run: |
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread goldbach.cpp -o goldbach.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_exact.cpp -o carry_exact.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread gosper_hunt.cpp -o gosper_hunt.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread lemoine_carry.cpp -o lemoine_carry.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread orbit_hunt.cpp -o orbit_hunt.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread base_b_carry.cpp -o base_b_carry.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_variants.cpp -o carry_variants.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread research_suite.cpp -o research_suite.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format covering_improve.cpp -o covering_improve.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_dual.cpp -o carry_dual.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format covering_2class.cpp -o covering_2class.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread nonstandard_carry.cpp -o nonstandard_carry.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carryless_k.cpp -o carryless_k.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread covering_3class.cpp -o covering_3class.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_comet.cpp -o carry_comet.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread balanced_ternary_carry.cpp -o balanced_ternary_carry.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread gaussian_carry.cpp -o gaussian_carry.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carry_graph.cpp -o carry_graph.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_romanov_hl.cpp -o carry_romanov_hl.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format flip2_graph.cpp -o flip2_graph.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread eisenstein_carry.cpp -o eisenstein_carry.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_squares.cpp -o carry_squares.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format flipk_graph.cpp -o flipk_graph.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format carry_eureka_cubes.cpp -o carry_eureka_cubes.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_chen.cpp -o carry_chen.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_safe_primes.cpp -o carry_safe_primes.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format flip_baseb_graph.cpp -o flip_baseb_graph.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_estermann.cpp -o carry_estermann.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_prime_constellations.cpp -o carry_prime_constellations.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_quaternary.cpp -o carry_quaternary.exe
-          g++ -O3 -march=native -std=c++17 -Wall -Wno-format -pthread carry_gen_lemoine.cpp -o carry_gen_lemoine.exe
-          g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline.exe
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          foreach ($f in (Get-ChildItem src/*.cpp, research/*/*.cpp)) {
+            $name = $f.BaseName
+            g++ -O3 -march=native -std=c++17 -Wall -Wno-format -Iinclude -pthread $f.FullName -o "build/$name.exe"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
 
       - name: Verify edge cases and pi(N) self-check (Linux)
         if: runner.os == 'Linux'
         run: |
-          ./goldbach 4 2
-          ./goldbach 5 2
-          ./goldbach 1048574 2
-          ./goldbach 1048576 2
-          ./goldbach 1048578 2
-          ./goldbach 1e8
-          ./goldbach 1e9 4 test.ckpt
-          ./goldbach --range 100000000000000 100000010000000 4
-          ./carry_exact --theorem2
-          ./lemoine_carry theorem
-          ./base_b_carry theorem
-          ./gosper_hunt 11 5e7 4
+          ./build/goldbach 4 2
+          ./build/goldbach 5 2
+          ./build/goldbach 1048574 2
+          ./build/goldbach 1048576 2
+          ./build/goldbach 1048578 2
+          ./build/goldbach 1e8
+          ./build/goldbach 1e9 4 test.ckpt
+          ./build/goldbach --range 100000000000000 100000010000000 4
+          ./build/carry_exact --theorem2
+          ./build/lemoine_carry theorem
+          ./build/base_b_carry theorem
+          ./build/gosper_hunt 11 5e7 4
           python3 scripts/verify_all.py
-          ./baseline 1e6
+          ./build/baseline 1e6
 
       - name: Verify edge cases and pi(N) self-check (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          ./goldbach.exe 4 2
-          ./goldbach.exe 5 2
-          ./goldbach.exe 1048574 2
-          ./goldbach.exe 1048576 2
-          ./goldbach.exe 1048578 2
-          ./goldbach.exe 1e8
-          ./goldbach.exe 1e9 4 test.ckpt
-          ./goldbach.exe --range 100000000000000 100000010000000 4
-          ./carry_exact.exe --theorem2
-          ./lemoine_carry.exe theorem
-          ./base_b_carry.exe theorem
-          ./gosper_hunt.exe 11 5e7 4
+          ./build/goldbach.exe 4 2
+          ./build/goldbach.exe 5 2
+          ./build/goldbach.exe 1048574 2
+          ./build/goldbach.exe 1048576 2
+          ./build/goldbach.exe 1048578 2
+          ./build/goldbach.exe 1e8
+          ./build/goldbach.exe 1e9 4 test.ckpt
+          ./build/goldbach.exe --range 100000000000000 100000010000000 4
+          ./build/carry_exact.exe --theorem2
+          ./build/lemoine_carry.exe theorem
+          ./build/base_b_carry.exe theorem
+          ./build/gosper_hunt.exe 11 5e7 4
           python scripts/verify_all.py
-          ./baseline.exe 1e6
+          ./build/baseline.exe 1e6

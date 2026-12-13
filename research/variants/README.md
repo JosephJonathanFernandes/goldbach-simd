@@ -1,0 +1,15 @@
+# Carry-Optimal Variants & Additive Constellations (`research/variants`)
+
+Ternary/quaternary Goldbach, twin/cousin/sexy/Sophie-Germain/safe primes, Chen/Estermann numbers, and zero-carry Romanov/Stern/squares/cubes/Eureka.
+
+| Program | Research Question | Command | Expected Result | Recorded Runtime | Last Verified Commit |
+|---|---|---|---|---|---|
+| `carry_variants.cpp` | Ternary Goldbach, twin-prime Goldbach, Sophie Germain primes, and forced-residue/Chebyshev bias. | `./build/carry_variants 1e8` | Ternary `w_crit = 11` (`98.86729%`); Twin `w_crit = 18` (`66.65108%`); SG mod-3 obstruction (`scripts/verify_variants.py`). | Ternary `1e8`: `2.62 s`<br>Twin `1e8`: `58.8 s`<br>Residue `1e9`: `32.5 s` | `b1c5c23` |
+| `carry_prime_constellations.cpp` | Carry-optimal Cousin (`|p-p'|=4`) vs Sexy (`|p-p'|=6`) Goldbach thresholds. | `./build/carry_prime_constellations 1e8` | Cousin `w_crit = 18` (`64.73140%`); Sexy `w_crit = 16` (`85.95772%`, `-2` shift). | Cousin: `62.4 s` (12T)<br>Sexy: `18.9 s` (12T) | `b1c5c23` |
+| `carry_quaternary.cpp` | Empirical test of Euler's $e$-optimality ($k=3$ vs Quaternary $k=4$ Goldbach). | `./build/carry_quaternary 1e7` | `53` exceptions at $w = 10$ (`0.00674%`) vs Ternary's `16` at $10^8$; `q_4(1..10)` (`scripts/verify_const_quat_genlem.py`). | `1e7`: `0.73 s` (12T) | `b1c5c23` |
+| `carry_chen.cpp` | Carry-optimal Chen's theorem ($n = p + q$, $q \in \mathcal{P}_2$). | `./build/carry_chen 1e8` | `99.96499%` carry-optimal; `0` exceptions for $w \ge 9$; `c(1..8)` (`scripts/verify_flipk_chen_cubes.py`). | `1e8`: `0.79 s` (12T) | `b1c5c23` |
+| `carry_estermann.cpp` | Carry-optimal Estermann theorem ($n = p + s$, $s \ge 3$ odd squarefree). | `./build/carry_estermann 1e8` | `99.99284%` carry-optimal; `0` exceptions for $w \ge 7$; `e_sf(1..6)` (`scripts/verify_safe_baseb_est.py`). | `1e8`: `0.16 s` | `b1c5c23` |
+| `carry_safe_primes.cpp` | Carry-optimal Safe-Prime ($p = 2r + 1$ prime) obstruction. | `./build/carry_safe_primes 1e8` | 100% of solutions use $p = 5$ (`0.2294%` overall, `0` hits for `n = 2 mod 4`). | `1e8`: `1.19 s` (12T) | `b1c5c23` |
+| `carry_romanov_hl.cpp` | Zero-carry Romanov ($n = p + 2^a$) and Stern/Goldbach-II ($n = p + 2k^2$). | `./build/carry_romanov_hl 12` | Romanov density `73.69%` at $10^8$; Stern `81.828%` at $10^7$ (`scripts/verify_gauss_graph_rom.py`). | See [`RESEARCH.md`](../../RESEARCH.md) | `b1c5c23` |
+| `carry_squares.cpp` | Zero-carry Lagrange 4-squares & Hardy–Littlewood $p + k^2$ Mod-16 obstruction. | `./build/carry_squares` | `10 / 16` mod-16 classes unconditionally `0%`; `p + k^2` covers `79.822%` at $10^7$ (`scripts/verify_flip2_eis_sq.py`). | See [`RESEARCH.md`](../../RESEARCH.md) | `b1c5c23` |
+| `carry_eureka_cubes.cpp` | Zero-carry Gauss Eureka ($\le 3$ triangular numbers) and Waring cubes Mod-8 obstruction. | `./build/carry_eureka_cubes` | Even cubes `2, 4, 6 mod 8` obstructed (`0%`); Eureka hits all 8 classes (`3.354%`) (`scripts/verify_flipk_chen_cubes.py`). | `1e6`: `< 0.05 s` | `b1c5c23` |

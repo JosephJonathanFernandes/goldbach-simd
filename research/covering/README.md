@@ -1,0 +1,9 @@
+# Covering System Constructions (`research/covering`)
+
+Sharpened 1-, 2-, and 3-class dual-residue covering constructions shrinking constructive carry-optimal Goldbach exceptions.
+
+| Program | Research Question | Command | Expected Result | Recorded Runtime | Last Verified Commit |
+|---|---|---|---|---|---|
+| `covering_improve.cpp` | Optimize single residue shift $(L, e_0)$ modulo $2^L - 1$. | `./build/covering_improve` | `w=9` in `39` bits (`L=4`), `w=135` in `L=180` (`4.93e11x` period reduction, `scripts/verify_dual_and_covering.py`). | `< 1 s` | `b1c5c23` |
+| `covering_2class.cpp` | Split bits across two residue classes $\{e_0, e_1\} \pmod L$. | `./build/covering_2class` | Beats 1-class on `24/27` weights (`w=4..30`), including `L=4 {0,3}` matching `a(13)` and `UB(14)`. | `< 1 s` | `b1c5c23` |
+| `covering_3class.cpp` | 3-class residue splitting yielding sub-64-bit constructive exceptions. | `./build/covering_3class` | Sub-64-bit exceptions at `w=11` (`51` bits), `w=12` (`60` bits), `w=13` (`62` bits, `scripts/verify_comet_bt_3class.py`). | `< 1 s` | `b1c5c23` |

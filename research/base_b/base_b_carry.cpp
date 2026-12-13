@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include "sieve.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -72,13 +73,7 @@ static u64 gLim = 0;
 
 static void sieveOdd(u64 lim) {
     gLim = lim;
-    gOdd.assign(lim / 128 + 2, ~0ULL);
-    gOdd[0] &= ~1ULL;
-    u64* B = gOdd.data();
-    for (u64 p = 3; p * p <= lim; p += 2)
-        if ((B[(p >> 1) >> 6] >> ((p >> 1) & 63)) & 1ULL)
-            for (u64 m = p * p; m <= lim; m += 2 * p)
-                B[(m >> 1) >> 6] &= ~(1ULL << ((m >> 1) & 63));
+    gb::build_odd_bitset(lim, gOdd);
 }
 static inline bool isPrimeSmall(u64 x) {
     if (x == 2) return true;

@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include "sieve.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -61,13 +62,7 @@ inline unsigned hardwareThreads() { return std::thread::hardware_concurrency(); 
 
 static std::vector<u64> gOdd;
 static void sieveOdd(u64 lim) {
-    gOdd.assign(lim / 128 + 2, ~0ULL);
-    gOdd[0] &= ~1ULL;
-    u64* B = gOdd.data();
-    for (u64 p = 3; p * p <= lim; p += 2)
-        if ((B[(p >> 1) >> 6] >> ((p >> 1) & 63)) & 1ULL)
-            for (u64 m = p * p; m <= lim; m += 2 * p)
-                B[(m >> 1) >> 6] &= ~(1ULL << ((m >> 1) & 63));
+    gb::build_odd_bitset(lim, gOdd);
 }
 static inline bool isOddP(u64 x) {
     u64 i = x >> 1;
