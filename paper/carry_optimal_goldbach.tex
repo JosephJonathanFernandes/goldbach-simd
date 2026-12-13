@@ -181,8 +181,8 @@ Let $s_b(x) = \sum_i d_i$ denote the base-$b$ digit sum of $x = \sum_i d_i b^i$ 
 \label{thm:baseb}
 Let $b \ge 2$ and let $n \ge 2b + 2$ be even, with $M = n - 2$. For all primes $p, q > b$ with $p + q = n$ (so $p_0, q_0 \ge 1$):
 \begin{enumerate}
-    \item $\operatorname{carries}_b(p, q) \ge c_{\min,b}(n) := \bigl(2 + s_b(M) - s_b(n)\bigr)/(b - 1)$, with equality if and only if $p = 1 + s$ and $q = 1 + (M - s)$ for a sub-digit vector $s \preceq_b M$ (and $s \equiv 0 \pmod 2$ when $b$ is odd).
-    \item For every digit-sum weight $w \ge 1$, letting $L_{b,w}^* = \operatorname{lcm}\{\operatorname{ord}_\ell(b) : \ell \text{ prime},\; \ell \nmid b,\; 3 \le \ell \le b\lfloor w/2 \rfloor + 1\}$, any $n = 2 + \sum_{i=1}^w b^{k_i L_{b,w}^* + 1}$ with $b^{k_1 L_{b,w}^* + 1} > b\lfloor w/2 \rfloor + 1$ has $s_b(n - 2) = w$ and admits no carry-optimal prime pair $p, q > b$. Consequently,
+    \item $\operatorname{carries}_b(p, q) \ge c_{\min,b}(n) := \bigl(2 + s_b(M) - s_b(n)\bigr)/(b - 1)$, with equality if and only if $p = 1 + s$ and $q = 1 + (M - s)$ for an even sub-digit vector $s \preceq_b M$.
+    \item For every admissible digit-sum weight $w \ge 1$ ($w$ even when $b$ is odd), letting $L_{b,w}^* = \operatorname{lcm}\{\operatorname{ord}_\ell(b) : \ell \text{ prime},\; \ell \nmid b,\; 3 \le \ell \le b\lfloor w/2 \rfloor + 1\}$, any $n = 2 + \sum_{i=1}^w b^{k_i L_{b,w}^* + 1}$ with $b^{k_1 L_{b,w}^* + 1} > b\lfloor w/2 \rfloor + 1$ has $s_b(n - 2) = w$ and admits no carry-optimal prime pair $p, q > b$. Consequently,
     \[
     W_{\max}^{(b)}(N) \ge \Bigl(\frac{2}{b} - o(1)\Bigr)\ln \ln N.
     \]
