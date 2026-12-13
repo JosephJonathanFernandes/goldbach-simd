@@ -1,0 +1,10 @@
+# Prime Bit-Flip & Digit-Flip Graphs (`research/graphs`)
+
+Connected components, modular parity walls, Evil/Odious invariants, and digitally delicate primes under Hamming-$k$ and base-$b$ flips.
+
+| Program | Research Question | Command | Expected Result | Recorded Runtime | Last Verified Commit |
+|---|---|---|---|---|---|
+| `carry_graph.cpp` | Mod-3 Disconnection Theorem in the 1-bit-flip prime graph $\mathcal{G}_1$. | `./build/carry_graph 16777216` | Infinitely many `{3k+1, 3k+2}` strips bridged only at $p=3$; $\max \deg = 10$ at `46349` (`scripts/verify_gauss_graph_rom.py`). | `2^24`: `0.92 s` | `b1c5c23` |
+| `flip2_graph.cpp` | Comparison of $\mathcal{G}_{\le 2}$ vs exact 2-bit-flip graph $\mathcal{G}_2$. | `./build/flip2_graph` | $\mathcal{G}_{\le 2}(2^{20})$ 100% connected (`82,024` primes); $\mathcal{G}_2$ separates Evil vs Odious mod-6 strips (`scripts/verify_flip2_eis_sq.py`). | `2^20`: `0.10 s` | `b1c5c23` |
+| `flipk_graph.cpp` | Exact $k$-bit-flip taxonomy $\mathcal{G}_3$ and $\mathcal{G}_4$ at $N = 2^{18}$. | `./build/flipk_graph` | $\mathcal{G}_3$: `1` bipartite component (`22,999` primes); $\mathcal{G}_4$: `2` components (`12,372` Odious, `10,627` Evil). | `G_3`: `0.14 s`<br>`G_4`: `0.52 s` | `b1c5c23` |
+| `flip_baseb_graph.cpp` | 1-digit-flip prime graphs $\mathcal{G}_1^{(b)}(10^6)$ in bases 3, 4, and 10. | `./build/flip_baseb_graph` | Base 3 Frozen-Ones shatters into `24,496` comps; Base 10 has `5` isolated digitally delicate primes (`A050249`). | `1e6`: `< 0.1 s` | `b1c5c23` |

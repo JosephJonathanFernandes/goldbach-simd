@@ -35,7 +35,7 @@ This repository verifies Goldbach's conjecture up to $10^{12}$, Lemoine's conjec
 - **Compiler & Flags:** `MinGW GCC 6.3.0` (`g++ -O3 -march=native -std=c++14`)
 - **Recorded:** `2026`
 
-| $N$ | Baseline (`baseline.cpp`, 1T) | `goldbach.cpp` (12T) | Throughput | Largest min $p$ ($n = p + q$) | $\pi(N)$ |
+| $N$ | Baseline (`src/baseline.cpp`, 1T) | `src/goldbach.cpp` (12T) | Throughput | Largest min $p$ ($n = p + q$) | $\pi(N)$ |
 |---:|---:|---:|---:|---|---:|
 | $10^8$ | 2.315 s | **0.093 s** | 539 M evens/s | `1093` (60,119,912) | `5,761,455` |
 | $10^9$ | 27.261 s | **~0.14 s** (0.757 s 1T) | — | `1789` (721,013,438) | `50,847,534` |
@@ -48,22 +48,24 @@ This repository verifies Goldbach's conjecture up to $10^{12}$, Lemoine's conjec
 ## Build & Usage
 
 ```bash
-# Using Make
+# Using Make (outputs into build/)
 make
 make test
 
 # Or directly (Linux / macOS / MSYS2)
-g++ -O3 -march=native -std=c++17 -pthread goldbach.cpp -o goldbach
+mkdir -p build
+g++ -O3 -march=native -std=c++17 -Iinclude -pthread src/goldbach.cpp -o build/goldbach
 
 # Windows (MinGW)
-g++ -O3 -march=native -std=c++14 goldbach.cpp -o goldbach.exe
+mkdir build
+g++ -O3 -march=native -std=c++14 -Iinclude src/goldbach.cpp -o build/goldbach.exe
 ```
 
 CLI syntax:
 
 ```bash
-./goldbach [N] [threads] [checkpoint_file]
-./goldbach --range LO HI [threads] [checkpoint_file]
+./build/goldbach [N] [threads] [checkpoint_file]
+./build/goldbach --range LO HI [threads] [checkpoint_file]
 ```
 
 ## Reproduce
@@ -80,18 +82,18 @@ Reproduce the core Goldbach benchmarks and range shards:
 
 ```bash
 # Core Goldbach verification runs
-./goldbach 1e8
-./goldbach 1e9 1
-./goldbach 1e10
-./goldbach 1e12 12 goldbach_1e12.ckpt
+./build/goldbach 1e8
+./build/goldbach 1e9 1
+./build/goldbach 1e10
+./build/goldbach 1e12 12 goldbach_1e12.ckpt
 
 # Single-thread baseline comparison
-g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
-./baseline 1e8
-./baseline 1e9
+g++ -O3 -march=native -std=c++17 src/baseline.cpp -o build/baseline
+./build/baseline 1e8
+./build/baseline 1e9
 
 # High-offset range shard (1B-wide window at 10^15)
-./goldbach --range 1000000000000000 1000001000000000 12
+./build/goldbach --range 1000000000000000 1000001000000000 12
 ```
 
 ## Research & Documentation

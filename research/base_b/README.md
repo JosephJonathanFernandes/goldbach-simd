@@ -1,0 +1,11 @@
+# Base-$b$ & Non-Standard Numeration Carry Experiments (`research/base_b`)
+
+Universal base-$b$ theory, Zeckendorf, negabinary, balanced ternary, Gaussian integers $\mathbb{Z}[i]$, and Eisenstein integers $\mathbb{Z}[\omega]$.
+
+| Program | Research Question | Command | Expected Result | Recorded Runtime | Last Verified Commit |
+|---|---|---|---|---|---|
+| `base_b_carry.cpp` | Universal Base-$b$ Theorem 4 check and multithreaded $N = 10^8$ censuses ($b = 3, 4, 10$). | `./build/base_b_carry theorem`<br>`./build/base_b_carry census 3 1e8` | `b=3`: `99.73931%`, `b=4`: `99.69163%`, `b=10`: `99.95952%`; `a_3, a_4, a_10` verified in `scripts/verify_nmin.py`. | `b=3`: `8.19 s`, `b=4`: `7.98 s`, `b=10`: `4.59 s` (12T) | `b1c5c23` |
+| `nonstandard_carry.cpp` | Zero-carry Goldbach in Zeckendorf (Fibonacci) and negabinary (base $-2$) to $10^7$. | `./build/nonstandard_carry 1e7` | Zeckendorf: `86.829%`, `z(1..11)`; Negabinary: `92.794%`, `a_{-2}(1..15)` (`scripts/verify_advanced.py`). | `1e7`: see [`RESEARCH.md`](../../RESEARCH.md) | `b1c5c23` |
+| `balanced_ternary_carry.cpp` | Unconditional Balanced Ternary obstruction ($100\%$ via $p = 3$). | `./build/balanced_ternary_carry 1e7` | `4.431%` at $10^7$, `0` non-3 solutions; $a_{\mathrm{BT}}(2k) = (3^{2k-1}+1)/2$ (`scripts/verify_comet_bt_3class.py`). | `1e7`: see [`RESEARCH.md`](../../RESEARCH.md) | `b1c5c23` |
+| `gaussian_carry.cpp` | Zero-carry Gaussian Goldbach in $\mathbb{Z}[i]$ ($a^2 + b^2$ primes). | `./build/gaussian_carry 1e7` | Fixed $b=1$: `93.881%`, `g_1(1..12)`; arbitrary odd $b$: `100%` to $2 \times 10^5$ (`scripts/verify_gauss_graph_rom.py`). | `1e7`: `2.27 s` (12T) | `b1c5c23` |
+| `eisenstein_carry.cpp` | Zero-carry Eisenstein Goldbach in $\mathbb{Z}[\omega]$ ($a^2 \pm a + 1$ primes). | `./build/eisenstein_carry 1e7` | Fixed $b=1$: `94.762%`, `e_1(1..11)`, `2.2:1` mod-3 ratio (`scripts/verify_flip2_eis_sq.py`). | `1e7`: `1.93 s` (12T) | `b1c5c23` |
