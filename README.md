@@ -1,8 +1,20 @@
 # goldbach-simd
 
 [![CI](https://github.com/JosephJonathanFernandes/goldbach-simd/actions/workflows/ci.yml/badge.svg)](https://github.com/JosephJonathanFernandes/goldbach-simd/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-High-throughput C++ Goldbach conjecture verifier using a cache-blocked segmented bucket sieve, AVX2 bit-parallel checks, multithreading, and checkpointing.
+> **Status:** Preprint draft — results not yet independently reviewed.
+
+This repository verifies Goldbach's conjecture up to $10^{12}$, Lemoine's conjecture up to $10^{12}$, and Twin-Prime Goldbach up to $10^{11}$ (confirming OEIS `A007534`) deterministically on a standard CPU. Its cache-blocked AVX2 segmented bucket sieve engine peaks at `4.33 B evens/s` on 12 threads using ~12 MB of RAM at $10^{12}$. Beyond standard verification, the project studies *carry-optimal* Goldbach partitions (minimal binary and base-$b$ addition carries), presenting an elementary Kummer/submask characterization, covering constructions, and candidate exception sequences documented as a preprint draft.
+
+## Table of Contents
+
+- [Highlights](#highlights)
+- [Benchmarks](#benchmarks)
+- [Build & Usage](#build--usage)
+- [Reproduce](#reproduce)
+- [Research & Documentation](#research--documentation)
+- [License & Citation](#license--citation)
 
 ## Highlights
 
@@ -11,12 +23,19 @@ High-throughput C++ Goldbach conjecture verifier using a cache-blocked segmented
 - **8× constant-mask unrolled sieve wheel** eliminating variable bit-shifts in the inner L1 loop (`b += p` with fixed byte masks).
 - **L1-threshold bucket sieve** ($p \ge 2^{18}$) + **contiguous chunk batching** to amortize 64-bit divisions.
 - **4-prime fused AVX2 SIMD kernel** checking 256 even numbers per iteration in YMM registers (with SSE2 and scalar fallbacks).
-- **Deterministic 64-bit Miller-Rabin fallback** so no even number can ever be falsely verified.
+- **Deterministic 64-bit Miller–Rabin fallback** so no even number can ever be falsely verified.
 - **Built-in $\pi(N)$ self-check** against known prime counts up to $10^{12}$ and **checkpoint/resume** support.
 
-## Benchmarks (12 threads)
+## Benchmarks
 
-| $N$ | Baseline (`baseline.cpp`) | `goldbach.cpp` (12T) | Throughput | Largest min $p$ ($n = p + q$) | $\pi(N)$ |
+**Hardware & Build Environment (Benchmark Machine):**
+- **CPU:** `12th Gen Intel(R) Core(TM) i5-1235U` (10 cores / 12 logical threads)
+- **RAM:** `16 GB` (`15.7 GB` usable)
+- **OS:** `Windows 11 Home (Build 26300)`
+- **Compiler & Flags:** `MinGW GCC 6.3.0` (`g++ -O3 -march=native -std=c++14`)
+- **Recorded:** `2026`
+
+| $N$ | Baseline (`baseline.cpp`, 1T) | `goldbach.cpp` (12T) | Throughput | Largest min $p$ ($n = p + q$) | $\pi(N)$ |
 |---:|---:|---:|---:|---|---:|
 | $10^8$ | 2.315 s | **0.093 s** | 539 M evens/s | `1093` (60,119,912) | `5,761,455` |
 | $10^9$ | 27.261 s | **~0.14 s** (0.757 s 1T) | — | `1789` (721,013,438) | `50,847,534` |
@@ -26,16 +45,7 @@ High-throughput C++ Goldbach conjecture verifier using a cache-blocked segmented
 
 ![Benchmark Scaling](figures/benchmark_scaling.png)
 
-## Research Frontiers (`research_suite.cpp`, `carry_exact.cpp`, `gosper_hunt.cpp`)
-
-Beyond standard Goldbach verification, [`research_suite.cpp`](research_suite.cpp), [`carry_exact.cpp`](carry_exact.cpp), [`gosper_hunt.cpp`](gosper_hunt.cpp), [`lemoine_carry.cpp`](lemoine_carry.cpp), [`orbit_hunt.cpp`](orbit_hunt.cpp), and [`base_b_carry.cpp`](base_b_carry.cpp) apply our CPU AVX2 sieve engine to four computational number theory & CS directions — full results in **[`RESEARCH.md`](RESEARCH.md)**, **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)** (candidate sequence drafts), and the LaTeX preprint draft **[`paper/carry_optimal_goldbach.tex`](paper/carry_optimal_goldbach.tex)**:
-
-1. **Lemoine's Conjecture** ($n = p + 2q$) **to** $10^{12}$: independent deterministic CPU verification of all 500 billion odd integers up to $10^{12}+1$ in **277.8 s** (prior literature has verified up to $10^{13}$), maximal minimal $q = 3079$ at `n = 853,036,242,229`.
-2. **Twin-Prime Goldbach to** $10^{11}$: independent deterministic confirmation of OEIS `A007534` across all 50 billion evens in `[4, 10^{11}]` in **413.3 s** (`0` fallbacks) — exactly **34 exceptions in `[4, 10^{11}]`** (35 positive even exceptions including `n = 2`), largest exception `4208`, maximal minimal twin-prime witness **`414,769`** at `n = 35,984,652,098`.
-3. **Universal Base-$b$ Carry-Optimal Goldbach & Lemoine Theory** ($1.5 \times 10^{11}$ + Covering Bounds + Multi-Base $10^8$ Censuses): elementary Kummer/submask characterization and covering bounds for Goldbach (all bases $b \ge 2$, $W_{\max}^{(b)}(N) \ge (\frac{2}{b} - o(1))\ln\ln N$) and Lemoine ([`carry_exact.cpp`](carry_exact.cpp), [`base_b_carry.cpp`](base_b_carry.cpp), [`lemoine_carry.cpp`](lemoine_carry.cpp)), completed multithreaded $N = 10^8$ censuses and minimal sequences $a_3(2k), a_4(w), a_{10}(w)$ ([Base-$b$ Phase Transition Figure](figures/base_b_phase_transition.png)), computed $a(1) \dots a(13)$ (`a(13) = 4,706,638,234 = 0x11889999A`; `a(1)..a(11)` and Lemoine `b(2)..b(10)` minimality plus `a(1)..a(13)` validity independently checked in pure Python via [`scripts/verify_nmin.py`](scripts/verify_nmin.py)), established the bound $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874$ (`0x18998188089A` — deterministic lower bound via `gosper_hunt --range`, heuristic orbit-search upper bound verified in Python), and mapped Lemoine $b(2) \dots b(11)$. [`carry_variants.cpp`](carry_variants.cpp), [`covering_improve.cpp`](covering_improve.cpp), and [`carry_dual.cpp`](carry_dual.cpp) extend this to ternary/twin/SG/AP variants, sharpened dual-residue coverings (up to $4.93 \times 10^{11}\times$ period reduction), zero-borrow prime gaps, and carryless semiprimes — all inspectable live in **[`explorer.html`](explorer.html)**.
-4. **Information Theory of** $p_{\min}(n)$ ($10^{10}$): measured $H(p_{\min}) = 4.8616\text{ bits}$, super-mod-6 lag-1 mutual information $I = 1.5872\text{ bits} > \log_2 3$ (twin-prime witness propagation), and a Chebyshev witness inversion where `p = 31` beats `p = 29`.
-
-## Build & Run
+## Build & Usage
 
 ```bash
 # Using Make
@@ -49,14 +59,51 @@ g++ -O3 -march=native -std=c++17 -pthread goldbach.cpp -o goldbach
 g++ -O3 -march=native -std=c++14 goldbach.cpp -o goldbach.exe
 ```
 
-Usage:
+CLI syntax:
 
 ```bash
 ./goldbach [N] [threads] [checkpoint_file]
 ./goldbach --range LO HI [threads] [checkpoint_file]
+```
 
-# Examples
+## Reproduce
+
+Run the automated C++ smoke tests and the 11 independent Python verification suites:
+
+```bash
+make test
+# or directly:
+python3 scripts/verify_all.py
+```
+
+Reproduce the core Goldbach benchmarks and range shards:
+
+```bash
+# Core Goldbach verification runs
+./goldbach 1e8
+./goldbach 1e9 1
 ./goldbach 1e10
 ./goldbach 1e12 12 goldbach_1e12.ckpt
-./goldbach --range 1000000000000000 1000001000000000 12   # 1B-wide shard at 10^15 in 1.14 s!
+
+# Single-thread baseline comparison
+g++ -O3 -march=native -std=c++17 baseline.cpp -o baseline
+./baseline 1e8
+./baseline 1e9
+
+# High-offset range shard (1B-wide window at 10^15)
+./goldbach --range 1000000000000000 1000001000000000 12
 ```
+
+## Research & Documentation
+
+Detailed mathematical derivations, conjectures, heuristic bounds, and experiment outputs are maintained outside the README:
+
+- **[`RESEARCH.md`](RESEARCH.md)** — Full computational findings: Lemoine's conjecture to $10^{12}$, Twin-Prime Goldbach (`A007534`) to $10^{11}$, Carry-Optimal Goldbach and Universal Base-$b$ theory (`a(1)..a(13)`, verified bound on `a(14)`), non-standard bases, $k$-bit-flip prime graphs, covering constructions, and minimal-witness information theory.
+- **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)** — Candidate OEIS sequence drafts (pending prior-art checks and external review).
+- **[`paper/carry_optimal_goldbach.tex`](paper/carry_optimal_goldbach.tex)** — LaTeX preprint draft (also packaged with figures in [`paper/arxiv_submission.tar.gz`](paper/arxiv_submission.tar.gz)).
+- **[`explorer.html`](explorer.html)** — Single-file interactive web explorer for carry-optimal partitions, sequences, and phase transitions.
+
+## License & Citation
+
+- **License:** Released under the MIT License — see [`LICENSE`](LICENSE).
+- **Citation:** Metadata for citing this repository is provided in [`CITATION.cff`](CITATION.cff).
