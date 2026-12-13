@@ -1,5 +1,6 @@
 CXX       ?= g++
-CXXFLAGS  ?= -O3 -march=native -std=c++17 -Wall -Wextra -Wno-format -Iinclude
+CXXFLAGS  ?= -O3 -std=c++17 -Wall -Wextra -Wno-format -Iinclude
+COREFLAGS ?= -O3 -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude
 LDFLAGS   ?= -pthread
 BUILD_DIR := build
 
@@ -30,10 +31,17 @@ all: $(ALL_BINS)
 $(BUILD_DIR):
 	$(MKDIR_BUILD)
 
+$(BUILD_DIR)/goldbach$(EXT): src/goldbach.cpp | $(BUILD_DIR)
+	$(CXX) $(COREFLAGS) $< -o $@ $(LDFLAGS)
+
+$(BUILD_DIR)/baseline$(EXT): src/baseline.cpp | $(BUILD_DIR)
+	$(CXX) $(COREFLAGS) $< -o $@
+
 $(BUILD_DIR)/%$(EXT): %.cpp include/sieve.hpp | $(BUILD_DIR)
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDFLAGS)
 
-test: $(BUILD_DIR)/goldbach$(EXT) $(BUILD_DIR)/carry_exact$(EXT) $(BUILD_DIR)/lemoine_carry$(EXT) $(BUILD_DIR)/base_b_carry$(EXT) $(BUILD_DIR)/gosper_hunt$(EXT)
+test: $(BUILD_DIR)/goldbach$(EXT) $(BUILD_DIR)/baseline$(EXT) $(BUILD_DIR)/carry_exact$(EXT) $(BUILD_DIR)/lemoine_carry$(EXT) $(BUILD_DIR)/base_b_carry$(EXT) $(BUILD_DIR)/gosper_hunt$(EXT)
+	./$(BUILD_DIR)/goldbach$(EXT) --self-test-mr
 	./$(BUILD_DIR)/goldbach$(EXT) 4 2
 	./$(BUILD_DIR)/goldbach$(EXT) 100 2
 	./$(BUILD_DIR)/goldbach$(EXT) 1048576 2
@@ -42,6 +50,7 @@ test: $(BUILD_DIR)/goldbach$(EXT) $(BUILD_DIR)/carry_exact$(EXT) $(BUILD_DIR)/le
 	./$(BUILD_DIR)/lemoine_carry$(EXT) theorem
 	./$(BUILD_DIR)/base_b_carry$(EXT) theorem
 	./$(BUILD_DIR)/gosper_hunt$(EXT) 11 5e7 4
+	python3 tests/run_tests.py
 	python3 scripts/verify_all.py
 
 bench: $(BUILD_DIR)/goldbach$(EXT)

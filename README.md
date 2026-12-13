@@ -22,9 +22,9 @@ This repository verifies Goldbach's conjecture up to $10^{12}$, Lemoine's conjec
 - **AVX2 byte-aligned L1 pre-sieve** combining 5 periodic bit patterns (26 KB total, fully L1-resident) to eliminate all odd primes 3..47 at 256 bits per iteration with zero bit-shifts.
 - **8× constant-mask unrolled sieve wheel** eliminating variable bit-shifts in the inner L1 loop (`b += p` with fixed byte masks).
 - **L1-threshold bucket sieve** ($p \ge 2^{18}$) + **contiguous chunk batching** to amortize 64-bit divisions.
-- **4-prime fused AVX2 SIMD kernel** checking 256 even numbers per iteration in YMM registers (with SSE2 and scalar fallbacks).
-- **Deterministic 64-bit Miller–Rabin fallback** so no even number can ever be falsely verified.
-- **Built-in $\pi(N)$ self-check** against known prime counts up to $10^{12}$ and **checkpoint/resume** support.
+- **Runtime CPUID SIMD dispatch** (AVX2 4-prime fused kernel, SSE2 fallback, and portable scalar fallback for ARM64 / non-AVX2 CPUs without `-march=native`).
+- **Deterministic 64-bit Miller–Rabin fallback** (`--self-test-mr`, exact for all $n < 2^{64}$; supported range `[4, 2^64 - 16386]`).
+- **Built-in $\pi(N)$ self-check** against known prime counts up to $10^{12}$ and **atomic checksummed checkpoint/resume** support.
 
 ## Benchmarks
 
@@ -52,29 +52,32 @@ This repository verifies Goldbach's conjecture up to $10^{12}$, Lemoine's conjec
 make
 make test
 
-# Or directly (Linux / macOS / MSYS2)
+# Or directly (Linux / macOS / ARM64 — portable binary with runtime CPUID)
 mkdir -p build
-g++ -O3 -march=native -std=c++17 -Iinclude -pthread src/goldbach.cpp -o build/goldbach
+g++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude -pthread src/goldbach.cpp -o build/goldbach
 
 # Windows (MinGW)
 mkdir build
-g++ -O3 -march=native -std=c++14 -Iinclude src/goldbach.cpp -o build/goldbach.exe
+g++ -O3 -std=c++14 -Wall -Wextra -Wpedantic -Werror -Iinclude src/goldbach.cpp -o build/goldbach.exe
 ```
 
-CLI syntax:
+Supported range: `[4, 2^64 - 16386]`. CLI syntax:
 
 ```bash
 ./build/goldbach [N] [threads] [checkpoint_file]
 ./build/goldbach --range LO HI [threads] [checkpoint_file]
+./build/goldbach --simd avx2|sse2|scalar [N] [threads]
+./build/goldbach --self-test-mr
 ```
 
 ## Reproduce
 
-Run the automated C++ smoke tests and the 11 independent Python verification suites:
+Run the automated correctness suite, C++ smoke tests, and 11 independent Python verification suites:
 
 ```bash
 make test
 # or directly:
+python3 tests/run_tests.py
 python3 scripts/verify_all.py
 ```
 

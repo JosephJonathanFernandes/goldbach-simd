@@ -7,6 +7,50 @@ on:
     branches: [ main ]
 
 jobs:
+  core-portability-and-simd:
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-14 ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build portable core targets (pedantic -Werror)
+        shell: bash
+        run: |
+          mkdir -p build
+          PTHREAD_FLAG="-pthread"
+          if [[ "${{ runner.os }}" == "Windows" ]] && [[ "$(g++ -dumpmachine)" == *mingw32* ]]; then
+            PTHREAD_FLAG=""
+          fi
+          g++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude $PTHREAD_FLAG src/goldbach.cpp -o build/goldbach
+          g++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude src/baseline.cpp -o build/baseline
+
+      - name: Run Phase 3 correctness, differential, SIMD, checkpoint & range tests
+        shell: bash
+        run: python3 tests/run_tests.py
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ASan + UBSan checks
+        run: |
+          mkdir -p build
+          g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude -pthread src/goldbach.cpp -o build/goldbach_asan
+          g++ -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude src/baseline.cpp -o build/baseline_asan
+          ./build/goldbach_asan --self-test-mr
+          ./build/goldbach_asan 10000000 2
+          ./build/goldbach_asan --range 1048576 20000000 2
+          ./build/baseline_asan 1000000
+
+      - name: ThreadSanitizer (TSan) multithreaded checks
+        run: |
+          g++ -O1 -g -fsanitize=thread -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude -pthread src/goldbach.cpp -o build/goldbach_tsan
+          ./build/goldbach_tsan 10000000 4
+          ./build/goldbach_tsan --range 1048576 20000000 4
+
   build-and-verify:
     strategy:
       matrix:
@@ -15,29 +59,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build (Linux)
+      - name: Build all targets (Linux)
         if: runner.os == 'Linux'
         run: |
           mkdir -p build
           for f in src/*.cpp research/*/*.cpp; do
             name=$(basename "$f" .cpp)
-            g++ -O3 -march=native -std=c++17 -Wall -Wno-format -Iinclude -pthread "$f" -o "build/$name"
+            g++ -O3 -std=c++17 -Wall -Wno-format -Iinclude -pthread "$f" -o "build/$name"
           done
 
-      - name: Build (Windows)
+      - name: Build all targets (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build | Out-Null
           foreach ($f in (Get-ChildItem src/*.cpp, research/*/*.cpp)) {
             $name = $f.BaseName
-            g++ -O3 -march=native -std=c++17 -Wall -Wno-format -Iinclude -pthread $f.FullName -o "build/$name.exe"
+            g++ -O3 -std=c++17 -Wall -Wno-format -Iinclude -pthread $f.FullName -o "build/$name.exe"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: Verify edge cases and pi(N) self-check (Linux)
+      - name: Verify edge cases, research suites, and audit (Linux)
         if: runner.os == 'Linux'
         run: |
+          ./build/goldbach --self-test-mr
           ./build/goldbach 4 2
           ./build/goldbach 5 2
           ./build/goldbach 1048574 2
@@ -53,10 +98,11 @@ jobs:
           python3 scripts/verify_all.py
           ./build/baseline 1e6
 
-      - name: Verify edge cases and pi(N) self-check (Windows)
+      - name: Verify edge cases, research suites, and audit (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          ./build/goldbach.exe --self-test-mr
           ./build/goldbach.exe 4 2
           ./build/goldbach.exe 5 2
           ./build/goldbach.exe 1048574 2
