@@ -10,7 +10,7 @@ jobs:
   core-portability-and-simd:
     strategy:
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-14 ]
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +50,18 @@ jobs:
           g++ -O1 -g -fsanitize=thread -std=c++17 -Wall -Wextra -Wpedantic -Werror -Iinclude -pthread src/goldbach.cpp -o build/goldbach_tsan
           ./build/goldbach_tsan 10000000 4
           ./build/goldbach_tsan --range 1048576 20000000 4
+
+  latex-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile LaTeX preprint draft with BibTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: carry_optimal_goldbach.tex
+          working_directory: paper
+          args: -pdf -bibtex -interaction=nonstopmode -halt-on-error
 
   build-and-verify:
     strategy:

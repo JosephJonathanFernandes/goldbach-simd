@@ -11,7 +11,11 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}{Computational Observation}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
 
 \title{\textbf{Carry-Optimal Goldbach Partitions, Lemoine Verification to $10^{12}$, and Information-Theoretic Structure of Minimal Prime Witnesses}}
 \author{Joseph Jonathan Fernandes\\
@@ -26,9 +30,10 @@ We introduce the \emph{Goldbach Binary Carry Excess} $\Delta_c^*(n) = \min_{p+q=
 \end{abstract}
 
 \section{Introduction}
-The binary Goldbach conjecture—verified up to $4 \times 10^{18}$ by Oliveira e Silva, Herzog, and Pardi~\cite{oliveira2014}—asserts that every even integer $n \ge 4$ is the sum of two primes. In this paper we study Goldbach partitions through two complementary computer-science lenses: (i) the \emph{binary hardware carry complexity} of adding two primes $p + q = n$, and (ii) the \emph{information-theoretic structure} of the minimal prime witness stream $\{p_{\min}(2k)\}$.
+The binary Goldbach conjecture---verified up to $4 \times 10^{18}$ by Oliveira e Silva, Herzog, and Pardi~\cite{oliveira2014}---asserts that every even integer $n \ge 4$ is the sum of two primes. In this preprint draft we study Goldbach-type partitions through two complementary computational lenses: (i) the \emph{binary and base-$b$ addition carry complexity} of prime sums, and (ii) a portable SIMD segmented-sieve architecture applied to deterministic verification (Goldbach and Lemoine's conjecture~\cite{lemoine1894,levy1963,hodges1993} to $10^{12}$, Twin-Prime Goldbach to $10^{11}$~\cite{oeis_a007534}) and the information-theoretic structure of minimal witnesses $\{p_{\min}(n)\}$. While digitally restricted Goldbach sets have been studied via Fourier analytic methods~\cite{cumberbatch2024}, carry minimization via Kummer's identity~\cite{kummer1852} appears distinct; prior computational records reach $10^{13}$ for Lemoine's conjecture~\cite{juhasz2023,bertok2023} (following $10^9$ and $10^{10}$~\cite{prentice2021,oeis_a046927}). Note that the algorithmic/systems material (Section~\ref{sec:engine}) and carry theory (Section~\ref{sec:carry}) may later be split into separate mathematics and systems papers; throughout, we distinguish proved theorems, reproducible computational observations, and unproved conjectures/heuristics.
 
 \section{Carry-Optimal Goldbach Partitions}
+\label{sec:carry}
 
 \begin{definition}[Binary Carry Count and Carry Excess]
 For positive integers $p, q$, let $\operatorname{pop}(x)$ denote the binary Hamming weight (number of $1$-bits) of $x$ and $v_2(n)$ the $2$-adic valuation (number of trailing zeros in binary). By Kummer's theorem~\cite{kummer1852} in base $2$, the total number of carries generated during the binary addition $p + q$ is
@@ -93,12 +98,15 @@ For the asymptotic bound, every prime-power divisor $q^a \parallel L_w^*$ divide
 \noindent\textbf{Sharpened Dual-Residue and 2-Class Coverings (\texttt{covering\_improve.cpp}, \texttt{covering\_2class.cpp}).}
 For any period $L$, every prime $\ell \mid (2^L - 1)$ satisfies $\operatorname{ord}_\ell(2) \mid L$, and choosing an arbitrary shift $e_0 \in \{0, \dots, L - 1\}$ covers \emph{two} residue classes per prime: $r \equiv -2^{-e_0} \pmod \ell$ (via $p = 1 + s$) and $r \equiv w + 2^{-e_0} \pmod \ell$ (via $q = 1 + (M - s)$). Optimizing $(L, e_0)$ shrinks constructive periods by orders of magnitude over baseline $L_w^*$: $L = 4$ ($e_0 = 2$, primes $\{3, 5\}$) covers $w = 9$ in $39$ bits; $L = 8$ ($e_0 = 5$, primes $\{3, 5, 17\}$) covers $w = 15$ in $118$ bits (vs.\ $902$ bits); $L = 12$ covers $w = 27$ ($330\times$ smaller); $L = 24$ covers $w = 63$ ($10^7\times$ smaller); and $L = 180$ covers $w = 135$ ($4.93 \times 10^{11}\times$ smaller, $w / \ln L = 26.0$). Splitting the $w$ bits across \emph{two} residue classes $\{e_0, e_1\} \pmod L$ cuts constructive bit-lengths nearly in half (beating 1-class on $24/27$ weights $w = 4 \dots 30$): notably, $L = 4\ \{0, 3\}$ is optimal for $w = 4 \dots 8$ (the exact modular orbit containing $a(13)$ and our $a(14)$ upper bound), $L = 8\ \{5, 6\}$ covers $w = 10$ in $39$ bits ($+74$ bits saved), $L = 12\ \{9, 10\}$ covers $w = 14$ in $83$ bits ($+85$ bits saved), and $L = 24\ \{3, 4\}$ covers $w = 30$ in $365$ bits ($+347$ bits saved). Extending to \emph{three} classes (\texttt{covering\_3class.cpp}) achieves $11$ further bit-length records for $w = 11 \dots 24$, including sub-$64$-bit constructive exceptions at $w = 11$ ($51$ bits), $w = 12$ ($60$ bits), and $w = 13$ ($62$ bits), plus $w = 15$ in $85$ bits and $w = 24$ in $214$ bits. All cases are verified in \texttt{scripts/verify\_dual\_and\_covering.py}, \texttt{scripts/verify\_advanced.py}, and \texttt{scripts/verify\_comet\_bt\_3class.py}.
 
-\subsection{Exact Global Census to $N = 10^9$}
-Using increasing submask enumeration (\texttt{s = (s - M\_lo) \& M\_lo}) in \texttt{carry\_exact.cpp}, we tested $\Delta_c^*(n) = 0$ over all $499{,}999{,}998$ even integers in $[6, 10^9]$ ($18.67\,\text{s}$ on 12 threads) and computed full global $\Delta_c^*(n)$ up to $10^8$ ($163.4\,\text{s}$).
+\subsection{Exact Global Census and Extremal Sequence Observations}
+\begin{observation}[Exact $10^8$--$10^9$ Submask Censuses and $a(1)\dots a(13)$]
+Using exact increasing submask enumeration (\texttt{s = (s - M\_lo) \& M\_lo}) in \texttt{research/carry/carry\_exact.cpp} (\texttt{carry\_exact 1e9 12 zero}, $18.67\,\text{s}$; full $\Delta_c^*$ at $10^8$, $163.4\,\text{s}$), we record the exact census in Table~\ref{tab:census} across all $499{,}999{,}998$ even integers in $[6, 10^9]$.
+\end{observation}
 
 \begin{table}[h]
 \centering
 \caption{Exact Global Carry-Optimal Goldbach Census by Binary Weight $w = \operatorname{pop}(n - 2)$.}
+\label{tab:census}
 \begin{tabular}{rrrrr}
 \toprule
 Scale $N$ & Carry-Optimal ($\Delta_c^* = 0$) & $w = 11$ Exceptions & $w = 12$ Exceptions & $w \ge 13$ Exceptions \\
@@ -111,11 +119,14 @@ $10^9$ ($500\text{M}$ evens) & $\mathbf{99.5972\%}$ & $2{,}063 / 34.11\text{M}$ 
 
 Up to $10^8$, the unique global maximum is $\Delta_c^*(n) = 9$ at $n = 8{,}388{,}610 = 2^{23} + 2$. Up to $10^9$, out of $50{,}777{,}720$ even integers with $w = 12$, there is a \emph{unique} exception: $n = 743{,}309{,}774 = \texttt{0x2C4E01CE}$, none of whose $2{,}047$ submask pairs consist of two primes. Across all $378{,}763{,}407$ even integers with $w \ge 13$ below $10^9$, zero exceptions occur.
 
-To locate higher-weight exceptions beyond $2^{32}$, we built a hybrid AVX2 segmented-sieve + per-chunk Gosper hunter (\texttt{gosper\_hunt.cpp}) and a modular-orbit upper-bound hunter (\texttt{orbit\_hunt.cpp}). This yields $a(1) \dots a(13)$ ($a(13)$ found in $14.77\,\text{s}$) and brackets $a(14)$ cleanly:
+To locate higher-weight exceptions beyond $2^{32}$, we use the hybrid AVX2 segmented-sieve + per-chunk Gosper hunter (\texttt{research/carry/gosper\_hunt.cpp}), independently re-derived up to $a(13)$ via Python+Numba (\texttt{scripts/verify\_a1\_to\_a13\_independent.py}, $78.62\,\text{s}$). This establishes the exact first $13$ terms:
 \[
-6,\; 12,\; 52,\; 62,\; 188,\; 1448,\; 5342,\; 14992,\; 105274,\; 689072,\; 21852554,\; 743309774,\; \mathbf{4706638234},
+6,\; 12,\; 52,\; 62,\; 188,\; 1448,\; 5342,\; 14992,\; 105274,\; 689072,\; 21852554,\; 743309774,\; \mathbf{4706638234}.
 \]
-with $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874 = \texttt{0x18998188089A}$ (lower bound extended to $150{,}005{,}088{,}256$ via distributed \texttt{gosper\_hunt --range} sharding with checkpointing; upper bound found in the $\bmod\text{-}4\ \{0,3\}$ orbit family—still the tightest hit across $401$ modular-orbit families up to $\bmod\text{-}12$—and verified independently). Notably, both $a(13) - 2 = \texttt{0x118899998}$ and our $a(14)$ upper bound $\texttt{0x189981880898}$ have all set bits at positions $\equiv 0$ or $3 \pmod 4$ ($2^e \equiv 1, 8 \pmod{15}$).
+
+\begin{remark}[Status of $a(14)$ Bracket]
+For $w = 14$, exhaustive C++ shards (\texttt{gosper\_hunt --range}) establish the lower bound $a(14) > 150{,}005{,}088{,}256$, while heuristic search in the $\bmod\text{-}4\ \{0,3\}$ modular orbit (\texttt{orbit\_hunt.cpp}) yields the witness upper bound $\mathrm{UB}(14) = 27{,}047{,}582{,}238{,}874 = \texttt{0x18998188089A}$ (verified via \texttt{scripts/verify\_nmin.py} to have $\Delta_c^* > 0$, minimality unproved). Both $a(13) - 2 = \texttt{0x118899998}$ and $\mathrm{UB}(14) - 2 = \texttt{0x189981880898}$ have all set bits at positions $\equiv 0$ or $3 \pmod 4$.
+\end{remark}
 
 \subsection{Generalization: Carry-Optimal Lemoine Partitions ($n = p + 2q$)}
 For odd $n \ge 7$, $\operatorname{carries}(p, 2q) = \operatorname{pop}(p) + \operatorname{pop}(q) - \operatorname{pop}(n) \ge 0$ with equality iff $p \mathbin{\&} 2q = 0$, giving a sharp $\bmod\text{-}8$ dichotomy (\texttt{lemoine\_carry.cpp}, $N = 10^8$, $7.60\,\text{s}$): $n \equiv 1 \pmod 8$ fails unconditionally ($100\%$); $n \equiv 5 \pmod 8$ succeeds iff $n - 4$ is prime ($88.48\%$ fail); and $n \equiv 3, 7 \pmod 8$ exhibit the same binary-weight phase transition ($0.851\%$ and $0.160\%$ fail, $0$ exceptions for $w \ge 12$ below $10^8$), with minimal exceptions $b(2) \dots b(11) = 11, 43, 59, 619, 1147, 1847, 42551, 112939, 1241231, 28644883$ and an analogous covering theorem verified up to $w = 24$.
@@ -146,7 +157,7 @@ Using \texttt{carry\_variants.cpp} (12 threads), with every new term cross-check
     \item \textbf{Hamming-2 Prime Graphs $\mathcal{G}_{\le 2}$ and $\mathcal{G}_2$ (\texttt{flip2\_graph.cpp}, $N = 2^{20}$).} Allowing $2$-bit flips jumps over the Mod-$3$ walls of $\mathcal{G}_1$, making $\mathcal{G}_{\le 2}(2^{20})$ $100\%$ connected ($1$ component of all $82{,}024$ primes, max distance $10$ from $p = 3$, $0$ isolated). In contrast, the \emph{exact} $2$-bit-flip graph $\mathcal{G}_2$ preserves $\operatorname{pop}(p) \bmod 2$ (separating Evil vs.\ Odious primes) and changes $d(p)$ by $\{-2, 0, +2\}$: Evil primes merge into $\{-4, -2, 0, 2, 4\}$ via $p = 3$ ($38{,}438$ primes), while Odious primes cannot cross $d \equiv 3 \pmod 6$, splitting into trapped strips $\{-1, 1\}$ ($39{,}561$, min $7$), $\{5, 7\}$ ($3{,}018$, min $1109$), and $\{-7, -5\}$ ($964$, min $2731$).
     \item \textbf{Eisenstein Goldbach and Zero-Carry Four-Squares (\texttt{eisenstein\_carry.cpp}, \texttt{carry\_squares.cpp}).} In $\mathbb{Z}[\omega]$ ($b = 1$: $a^2 - a + 1$ and $c^2 + c + 1$ prime, $a \mathbin{\&} c = 0$, $N = 10^7$), $94.762\%$ of evens succeed with $0$ exceptions for $w \ge 12$, a $2.2:1$ mod-$3$ boost ($2.92\%$ fail for $n \equiv 0 \pmod 3$ vs.\ $6.40\%$), and $e_1(1 \dots 11) = 4, 20, 38, 60, 230, 380, 1756, 5846, 23374, 63790, 1177474$ (unrestricted $b \ge 1$: $100\%$ up to $2 \times 10^5$, $\max b_{\min} = 549$). For zero-carry sums of squares (pairwise bit-disjoint $a^2 + b^2 + c^2 + d^2$), since every square $\bmod\, 16 \in \{0, 1, 4, 9\}$, $10$ of $16$ classes $\bmod\, 16$ fail unconditionally ($0\%$); only $\{0, 1, 4, 5, 9, 13\} \pmod{16}$ are reachable ($49.26\%$ hit rate in active classes, $18.47\%$ overall at $N = 10^6$). Zero-carry $n = p + k^2$ ($k$ even, $N = 10^7$) covers $79.822\%$ of odd integers.
     \item \textbf{Unified $k$-Bit-Flip Prime Graph Taxonomy, Zero-Carry Eureka/Cubes, and Carry-Optimal Chen's Theorem (\texttt{flipk\_graph.cpp}, \texttt{carry\_eureka\_cubes.cpp}, \texttt{carry\_chen.cpp}).} For exact $k$-bit flips ($N = 2^{18}$), $\mathcal{G}_3$ jumps all Mod-$3$ walls and flips Evil $\leftrightarrow$ Odious, yielding $1$ connected bipartite component ($22{,}999/22{,}999$, max distance $6$), while $\mathcal{G}_4$ jumps all Mod-$6$ walls while preserving $\operatorname{pop}(p) \bmod 2$, yielding exactly $2$ components ($12{,}372$ Odious, $10{,}627$ Evil, max distance $4$). For zero-carry Waring cubes ($\le 4$ cubes, $N = 10^6$), every even cube is $\equiv 0 \pmod 8$, obstructing $n \equiv 2, 4, 6 \pmod 8$ unconditionally ($0\%$); zero-carry Gauss Eureka ($\le 3$ triangular numbers) hits all $8$ classes $\bmod\, 8$ ($3.354\%$ overall). Finally, Carry-Optimal Chen's Theorem ($n = p + q$, $q \in \mathcal{P}_2$, $N = 10^8$, $0.79\,\text{s}$) achieves $99.96499\%$ carry-optimality with $0$ exceptions for $w \ge 9$ ($47.66\text{M}$ evens) and minimal sequence $c(1 \dots 8) = 6, 42, 1092, 2202, 6314, 151828, 2139842, 44112514$.
-    \item \textbf{Safe-Prime Obstruction, Base-$b$ Flip Graphs, and Carry-Optimal Estermann (\texttt{carry\_safe\_primes.cpp}, \texttt{flip\_baseb\_graph.cpp}, \texttt{carry\_estermann.cpp}).} Because every safe prime $p = 2r + 1 > 5$ satisfies $p \equiv 3 \pmod 4$ and $(3, 3) \bmod 4$ never occurs in carry-optimal Goldbach, $100\%$ of carry-optimal safe-prime solutions must use $p = 5$ ($114{,}722/50\text{M} = 0.2294\%$ at $N = 10^8$, $0$ hits for $n \equiv 2 \pmod 4$). In $1$-digit-flip graphs $\mathcal{G}_1^{(b)}(10^6)$ ($78{,}497$ odd primes), Base $3$ shatters into $24{,}496$ components (largest $501 = 0.64\%$) because parity-preserving flips (`0 <-> 2`) freeze every digit `1`; Base $4$ has a $97.29\%$ giant component; and Base $10$ has a $99.9936\%$ giant component ($78{,}492/78{,}497$) whose $5$ isolated vertices are the exact Base-$10$ digitally delicate primes $\le 10^6$ ($294{,}001, 505{,}447, 584{,}141, 604{,}171, 971{,}767$). Carry-Optimal Estermann ($n = p + s$, $s \ge 3$ odd squarefree, $N = 10^8$, $0.16\,\text{s}$) reaches $99.99284\%$ carry-optimality with $0$ exceptions for $w \ge 7$ ($49.70\text{M}$ evens) and $e_{\mathrm{sf}}(1 \dots 6) = 6, 12, 306, 602, 39430, 19925258$.
+    \item \textbf{Safe-Prime Obstruction, Base-$b$ Flip Graphs, and Carry-Optimal Estermann (\texttt{carry\_safe\_primes.cpp}, \texttt{flip\_baseb\_graph.cpp}, \texttt{carry\_estermann.cpp}).} Because every safe prime $p = 2r + 1 > 5$ satisfies $p \equiv 3 \pmod 4$ and $(3, 3) \bmod 4$ never occurs in carry-optimal Goldbach, $100\%$ of carry-optimal safe-prime solutions must use $p = 5$ ($114{,}722/50\text{M} = 0.2294\%$ at $N = 10^8$, $0$ hits for $n \equiv 2 \pmod 4$). In $1$-digit-flip graphs $\mathcal{G}_1^{(b)}(10^6)$ ($78{,}497$ odd primes), Base $3$ shatters into $24{,}496$ components (largest $501 = 0.64\%$) because parity-preserving flips (`0 <-> 2`) freeze every digit `1`; Base $4$ has a $97.29\%$ giant component; and In Base $10$, the $5$ isolated vertices of $\mathcal{G}_1^{(10)}(10^6)$ match the Base-$10$ digitally delicate primes $\le 10^6$~\cite{oeis_a050249} ($294{,}001, 505{,}447, 584{,}141, 604{,}171, 971{,}767$). Carry-Optimal Estermann ($n = p + s$, $s \ge 3$ odd squarefree, $N = 10^8$, $0.16\,\text{s}$) reaches $99.99284\%$ carry-optimality with $0$ exceptions for $w \ge 7$ ($49.70\text{M}$ evens) and $e_{\mathrm{sf}}(1 \dots 6) = 6, 12, 306, 602, 39430, 19925258$.
     \item \textbf{Cousin/Sexy Constellations, Quaternary $e$-Optimality, and Generalized Lemoine (\texttt{carry\_prime\_constellations.cpp}, \texttt{carry\_quaternary.cpp}, \texttt{carry\_gen\_lemoine.cpp}).} At $N = 10^8$, Cousin primes ($|p - p'| = 4$) match Twin primes ($w_{\text{crit}} = 18$, $86$ vs.\ $85$ exceptions at $w = 17$, $64.73\%$ optimal), while Sexy primes ($|p - p'| = 6$, $2\times$ Hardy--Littlewood density $\implies 4\times$ pair density) shift $w_{\text{crit}}$ down by exactly $\log_2 4 = 2$ to $w_{\text{crit}} = 16$ ($85.96\%$ optimal, $45$ exceptions at $w = 15$, $0$ for $w \ge 16$). For $k$-part Goldbach, $k / \ln k$ is uniquely minimized at $k = 3$ (closest integer to $e$); empirically, Quaternary Goldbach ($k = 4$, $N = 10^7$) has $53$ exceptions at $w = 10$ ($0.00674\%$, $q_4(1 \dots 10) = 12, 14, 18, 34, 114, 750, 1782, 7888, 55772, 3709340$) versus only $16$ at $w = 10$ ($0.00035\%$) for Ternary ($k = 3$) at $N = 10^8$. Finally, Generalized Lemoine $n = p + 2^m q$ ($p \mathbin{\&} 2^m q = 0$, $m = 1 \dots 4$, $N = 10^7$) obeys a universal bit-pair dichotomy on $c = (n \gg m) \mathbin{\&} 3$: $c = 0$ fails $100\%$, $c = 2$ fails $86.72\%$ ($q = 2$ only), and active classes $c \in \{1, 3\}$ exhibit a linear threshold $w_{\text{crit}}(m) = 10 + m$.
 \end{itemize}
 
@@ -189,8 +200,14 @@ Let $b \ge 2$ and let $n \ge 2b + 2$ be even, with $M = n - 2$. For all primes $
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}[Proof sketch]
-Writing $p = 1 + s$ and $q = 1 + t$ with $s + t = M$, we have $s_b(p) \ge 1 + s_b(s)$ and $s_b(q) \ge 1 + s_b(t)$ (equality when $p_0, q_0 \ge 1$ incur no carry from adding $1$), and $s_b(s) + s_b(t) \ge s_b(M)$ with equality iff $s + t$ generates zero base-$b$ carries, i.e., $s \preceq_b M$. For (2), any non-empty proper sub-digit vector of weight $r' = \min(r, w - r) \le \lfloor w/2 \rfloor$ yields a summand $u \equiv 1 + b r' \pmod \ell$ for every prime $\ell \nmid b$ dividing $1 + b r' \le b\lfloor w/2 \rfloor + 1$ (or $u$ even $> 2$ when $b$ and $r'$ are both odd). Since $L_{b,w}^* \mid \operatorname{lcm}(1, \dots, b\lfloor w/2 \rfloor)$, Chebyshev's estimate $\ln L_{b,w}^* \le (\frac{b}{2} + o(1))w$ gives $W_{\max}^{(b)}(N) \ge (\frac{2}{b} - o(1))\ln \ln N$.
+\begin{proof}
+Since $p, q > b$ are prime, neither $p$ nor $q$ is divisible by $b$, so their units digits satisfy $p_0, q_0 \ge 1$. Writing $p = 1 + s$ and $q = 1 + t$ with $s + t = M = n - 2$, subtracting $1$ incurs no base-$b$ borrow in the units place, so $s_b(p) = 1 + s_b(s)$ and $s_b(q) = 1 + s_b(t)$ identically. By Kummer's carry identity~\cite{kummer1852} in base $b$,
+\[
+\operatorname{carries}_b(p, q) = \frac{2 + s_b(s) + s_b(t) - s_b(n)}{b - 1} = \frac{2 + s_b(M) - s_b(n)}{b - 1} + \operatorname{carries}_b(s, t).
+\]
+Since $\operatorname{carries}_b(s, t) \ge 0$, we obtain part~(1), with equality if and only if $\operatorname{carries}_b(s, t) = 0$, i.e., $s_i + t_i = M_i < b$ for every digit index $i$ ($s \preceq_b M$), and $s = p - 1$ is even because $p > b \ge 2$ is odd.
+
+For part~(2), let $s \preceq_b M$ be any non-empty proper even sub-digit vector with digit-sum weight $r = s_b(s) \in \{1, \dots, w - 1\}$, and let $r' = \min(r, w - r) \in \{1, \dots, \lfloor w/2 \rfloor\}$ correspond to summand $u \in \{p, q\}$ ($u = 1 + \sum_j d_j b^{k_j L_{b,w}^* + 1}$ with $\sum_j d_j = r'$). If $b$ and $r'$ are both odd, then $u \equiv 1 + b r' \equiv 2 \equiv 0 \pmod 2$ with $u > b \ge 3$, so $u$ is even composite. Otherwise $1 + b r'$ is an odd integer in $[3, b\lfloor w/2 \rfloor + 1]$ coprime to $b$, so it admits an odd prime divisor $\ell \nmid b$ with $3 \le \ell \le b\lfloor w/2 \rfloor + 1$. Because $\operatorname{ord}_\ell(b) \mid L_{b,w}^*$, every $b^{k_j L_{b,w}^* + 1} \equiv b \pmod \ell$, whence $u \equiv 1 + b r' \equiv 0 \pmod \ell$ and $u \ge 1 + b^{k_1 L_{b,w}^* + 1} > \ell$; hence $u$ is composite. Finally, every prime power $q^a \parallel L_{b,w}^*$ divides $\operatorname{ord}_\ell(b) \le \ell - 1 \le b\lfloor w/2 \rfloor$, so $L_{b,w}^* \mid \operatorname{lcm}(1, \dots, b\lfloor w/2 \rfloor) = e^{\psi(b\lfloor w/2 \rfloor)}$. By Chebyshev's estimate $\ln L_{b,w}^* \le (\frac{b}{2} + o(1))w$, choosing $k_i = k_1 + i - 1$ yields $W_{\max}^{(b)}(N) \ge (\frac{2}{b} - o(1))\ln\ln N$.
 \end{proof}
 
 Verified exhaustively in \texttt{base\_b\_carry.cpp} for $b \in \{2, 3, 4, 6, 8, 10, 16\}$. Multithreaded exact sub-digit censuses to $N = 10^8$ ($49{,}999{,}998$ evens, under $9\,\text{s}$ per base on 12 threads) reveal the same universal phase transition governed by the sub-digit volume $D_b(n - 2) = \prod_i (d_i + 1)$ (reducing to $2^w$ for $b = 2$), along with the minimal exception sequences $a_b(w)$ ordered by digit sum $w = s_b(n - 2)$:
@@ -236,14 +253,23 @@ Combined with Theorem~\ref{thm:allw}, the extremal exception weight $W_{\max}(N)
 Consequently, carry-optimal Goldbach numbers have asymptotic density $1$ among the even integers.
 \end{conjecture}
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\linewidth]{../figures/wmax_heuristic_fit.png}
+\caption{Empirical extremal exceptions $a(1)\dots a(13)$ and $a(14)$ bracket vs.\ Theorem~\ref{thm:allw} lower-bound slope ($\ln\ln N$) and the unproved PNT heuristic ($\frac{2}{\ln 2}\ln\ln N$). Finite-$N$ secondary terms produce a steeper OLS slope ($5.12$) over $w = 2 \dots 13$.}
+\end{figure}
+
 \section{AVX2 Sieve Architecture and Frontier Verifications}
+\label{sec:engine}
 Our C++ engine (\texttt{goldbach.cpp}, \texttt{research\_suite.cpp}) combines: (i) a $26.2\,\text{KB}$ L1-resident byte-aligned $5$-pattern AVX2 pre-sieve eliminating all odd primes $3 \dots 47$ at $256$ bits per iteration with zero bit-shifts; (ii) an $8\times$ constant-mask unrolled wheel for primes $53 \le p < 2^{18}$; (iii) an $8$-stream L1-threshold bucket sieve for $p \ge 2^{18}$; and (iv) a $4$-prime fused AVX2 check kernel. On 12 threads, standard Goldbach is verified to $10^{12}$ in $200.8\,\text{s}$ ($4.33\text{B evens/s}$ peak at $10^{10}$, $\sim 12\,\text{MB}$ RAM, $\pi(10^{12}) = 37{,}607{,}912{,}018$ verified).
 
 \subsection{Lemoine's Conjecture to $10^{12}$ and Twin-Prime Goldbach to $10^{11}$}
+\begin{observation}[Lemoine and Twin-Prime Frontier Sweeps]
 \begin{itemize}
-    \item \textbf{Lemoine's Conjecture ($n = p + 2q$, odd $n \ge 7$)}~\cite{lemoine1895}: Independently verified deterministically for all $5 \times 10^{11}$ odd integers in $[7, 10^{12} + 1]$ in $277.8\,\text{s}$ ($1.80\text{B odds/s}$, $0$ fallbacks; $10^{10}$ in $1.146\,\text{s}$; prior literature has verified up to $10^{13}$). Largest minimal $q$ up to $10^{12}$: $q = 3079$ at $n = 853{,}036{,}242{,}229 = 853{,}036{,}236{,}071 + 2 \cdot 3079$.
-    \item \textbf{Twin-Prime Goldbach ($n = p + q$, both $p, q$ twin primes)}: Independently confirmed OEIS \texttt{A007534} across all $5 \times 10^{10}$ even integers in $[4, 10^{11}]$ in $413.3\,\text{s}$ ($121.0\text{M evens/s}$, $0$ fallbacks) via bit-parallel twin extraction $T = B \mathbin{\&} ((B \ll 1) \mathbin{|} (B \gg 1))$. Exactly $34$ exceptions exist in $[4, 10^{11}]$ ($35$ positive even exceptions including $n = 2$), the largest being $n = 4208$; the largest minimal twin witness up to $10^{11}$ is $p = 414{,}769$ at $n = 35{,}984{,}652{,}098$.
+    \item \textbf{Lemoine's Conjecture ($n = p + 2q$, odd $n \ge 7$)}~\cite{lemoine1894,levy1963,hodges1993}: Independently verified deterministically for all $5 \times 10^{11}$ odd integers in $[7, 10^{12} + 1]$ via \texttt{research\_suite lemoine 1e12 12} in $277.8\,\text{s}$ ($1.80\text{B odds/s}$, $0$ fallbacks; $10^{10}$ in $1.146\,\text{s}$; prior literature extends to $10^{10}$~\cite{prentice2021,oeis_a046927} and $10^{13}$~\cite{juhasz2023,bertok2023}). Largest minimal $q$ up to $10^{12}$: $q = 3079$ at $n = 853{,}036{,}242{,}229 = 853{,}036{,}236{,}071 + 2 \cdot 3079$.
+    \item \textbf{Twin-Prime Goldbach ($n = p + q$, both $p, q$ twin primes)}: Independently confirmed OEIS \texttt{A007534}~\cite{oeis_a007534} across all $5 \times 10^{10}$ even integers in $[4, 10^{11}]$ via \texttt{research\_suite twin 1e11 12} in $413.3\,\text{s}$ ($121.0\text{M evens/s}$, $0$ fallbacks) via bit-parallel twin extraction $T = B \mathbin{\&} ((B \ll 1) \mathbin{|} (B \gg 1))$. Exactly $34$ exceptions exist in $[4, 10^{11}]$ ($35$ positive even exceptions including $n = 2$), the largest being $n = 4208$; the largest minimal twin witness up to $10^{11}$ is $p = 414{,}769$ at $n = 35{,}984{,}652{,}098$.
 \end{itemize}
+\end{observation}
 
 \subsection{Information Theory of Minimal Goldbach Witnesses ($N = 10^{10}$)}
 Across $4{,}999{,}475{,}713$ even integers in $[1{,}048{,}576, 10^{10}]$ ($38.1\,\text{s}$), using the plug-in estimator over $256$ bins for $H(p_{\min})$ ($\le \log_2 256 = 8.0\text{ bits}$) and $32$ bins for lag-$1$ transitions ($\le H^{(32)}(X_t) \le 5.0\text{ bits}$; Miller--Madow bias-corrected $H_{\mathrm{MM}}$ and block-bootstrap $95\%$ CIs verified independently at $N = 10^7$):
@@ -259,11 +285,20 @@ Across $4{,}999{,}475{,}713$ even integers in $[1{,}048{,}576, 10^{10}]$ ($38.1\
 \caption{Minimal Goldbach witness distribution across $5 \times 10^9$ even integers ($N = 10^{10}$), highlighting the Chebyshev mod-6 inversion at $p = 31 > p = 29$.}
 \end{figure}
 
-\begin{thebibliography}{9}
-\bibitem{oliveira2014} T. Oliveira e Silva, S. Herzog, and S. Pardi, \emph{Empirical verification of the even Goldbach conjecture and computation of prime gaps up to $4 \cdot 10^{18}$}, Mathematics of Computation \textbf{83} (2014), 2033--2060.
-\bibitem{kummer1852} E. E. Kummer, \emph{\"Uber die Erg\"anzungss\"atze zu den allgemeinen Reciprocit\"atsgesetzen}, J. Reine Angew. Math. \textbf{44} (1852), 93--146.
-\bibitem{lemoine1895} \'E. Lemoine, \emph{L'interm\'ediaire des math\'ematiciens}, \textbf{1} (1894), 179; \textbf{3} (1896), 151.
-\bibitem{granville2006} A. Granville and G. Martin, \emph{Prime number races}, Amer. Math. Monthly \textbf{113} (2006), 1--33.
-\end{thebibliography}
+\appendix
+\section{Reproducibility and Independent Verification}
+\label{app:repro}
+
+All code, verification scripts, and data ledgers are available at \texttt{https://github.com/JosephJonathanFernandes/goldbach-simd} (commit \texttt{a3d4498} on \texttt{main} prior to this manuscript update). Experiments were executed on a \texttt{12th Gen Intel Core i5-1235U} ($10$ cores / $12$ logical threads), $15.7\,\text{GB}$ RAM, Windows~11 Home (Build~26300), compiled with MinGW GCC~6.3.0 (\texttt{-O3}).
+
+\begin{itemize}
+    \item \textbf{Build, differential, SIMD, checkpoint \& range tests:} \texttt{make core} (\texttt{-Wall -Wextra -Wpedantic -Werror}, portable without \texttt{-march=native}) and \texttt{python3 tests/run\_tests.py} ($6/6$ test groups pass: $\pi(10^1 \dots 10^9)$, Goldbach/Lemoine/Twin vs.\ Python brute force to $10^5$, boundary \& random differential tests, AVX2/SSE2/scalar equivalence, kill+resume \& corrupted checkpoints, $25$-case Miller--Rabin self-test, and $10^{12}$/$10^{15}$ slices).
+    \item \textbf{Independent mathematical \& statistical audits:} \texttt{python3 scripts/verify\_all.py} runs $14$ verification/audit scripts including Theorem~1 brute-force verification on $[6, 10^6]$ ($0$ mismatches across $499{,}998$ evens in $8.89\,\text{s}$), Theorem~2 explicit checks ($w = 1 \dots 5$), Miller--Madow \& $95\%$ block-bootstrap entropy CI checks at $N = 10^7$ ($4.70\,\text{s}$), and OEIS \texttt{\%o} program reproduction. Standalone Numba re-derivation of all $13$ terms $a(1)\dots a(13)$ runs via \texttt{python3 scripts/verify\_a1\_to\_a13\_independent.py 13} ($78.62\,\text{s}$).
+    \item \textbf{Reproducible core benchmarks:} \texttt{bash scripts/reproduce\_benchmarks.sh} emits \texttt{docs/benchmarks.json} comparing fair $1$-thread \texttt{baseline.cpp} vs.\ $1$-thread and $12$-thread \texttt{goldbach.cpp} across $N \in \{10^8, 10^9, 10^{10}\}$ ($0.223\,\text{s}$ vs.\ $6.082\,\text{s}$ at $10^8$; $1.956\,\text{s}$ vs.\ $65.946\,\text{s}$ at $10^9$; $3.143\,\text{s}$ 12T at $10^{10}$ portable).
+    \item \textbf{$a(14)$ exhaustive lower-bound shards:} \texttt{./build/gosper\_hunt --range 0 50000000000 14 12}, \texttt{--range 50000000000 100000000000 14 12}, and \texttt{--range 100000000000 150005088256 14 12}.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
 
 \end{document}

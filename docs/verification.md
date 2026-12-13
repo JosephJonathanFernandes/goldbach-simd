@@ -4,8 +4,9 @@ This ledger records what is independently verified without sharing C++ code, wha
 
 ## 1. Audit of `scripts/verify_all.py`
 
-### What `scripts/verify_all.py` checks (`13 / 13` scripts)
+### What `scripts/verify_all.py` checks (`14 / 14` scripts)
 1. [`scripts/verify_nmin.py`](../scripts/verify_nmin.py): Pure-Python `bytearray` sieve + `itertools.combinations` + deterministic Miller–Rabin verifying exact **minimality** (`minimal=True`) for Goldbach $a(1)\dots a(11)$, Lemoine $b(2)\dots b(10)$, Base-3 $a_3(2\dots 12)$, Base-4 $a_4(2k \le 50000)$, Base-10 $a_{10}(\le 50000)$; verifies **validity** ($\Delta_c^*(n) > 0$, not minimality) for $a(12), a(13)$, the $a(14)$ witness (`27,047,582,238,874`), $b(11)$, and remaining base-$b$ terms.
+2. [`scripts/verify_oeis_programs.py`](../scripts/verify_oeis_programs.py): Executes the exact `%o` Python blocks extracted from [`OEIS_SUBMISSIONS.md`](../OEIS_SUBMISSIONS.md) and confirms exact reproduction of `a(1)..a(8)`, all 55 terms of Submission 2, and `b(2)..b(7)`.
 2. [`scripts/verify_theorems_bruteforce.py`](../scripts/verify_theorems_bruteforce.py): Brute-force definition vs Theorem 1 comparison on $[6, 10^6]$ (or $[6, 10^5]$ when Numba is unavailable), plus Theorem 2 explicit construction exhaustive submask check for $w = 1\dots 5$.
 3. [`scripts/verify_entropy_stats.py`](../scripts/verify_entropy_stats.py): Independent `HIST_BINS = 256` and `TRANS_K = 32` plug-in estimator, alphabet-bound check ($I \le H^{(32)} \le \log_2 32$), Miller–Madow bias correction, and 95% contiguous block-bootstrap CI at $N = 10^7$ (or $2 \times 10^6$ without Numba).
 4. [`scripts/verify_variants.py`](../scripts/verify_variants.py): Pure-Python verification of Ternary $t(1\dots 10)$ and Twin-Prime $a_T(1\dots 17)$.
