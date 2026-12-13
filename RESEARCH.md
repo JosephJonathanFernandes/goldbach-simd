@@ -157,7 +157,7 @@ Using fast `--zero-only` submask enumeration, we verified all **499,999,998 even
 
 #### New Integer Sequence $a(w) = n_{\min}(w)$ ($w = 1 \dots 13$) & Beyond-$2^{32}$ Gosper Hunt ([`gosper_hunt.cpp`](gosper_hunt.cpp))
 
-Define $a(w) = n_{\min}(w)$ as the smallest even integer $n \ge 6$ with binary weight $\mathrm{popcount}(n - 2) = w$ that admits **no** carry-optimal Goldbach partition ($\Delta_c^*(n) > 0$). Using parallel colexicographic unranking + Gosper's hack (`gosper_hunt.cpp`) and independent verification (`scripts/verify_nmin.py`), we computed the exact first **13 terms** — pushing past $2^{32}$ to find $n_{\min}(13)$:
+Define $a(w) = n_{\min}(w)$ as the smallest even integer $n \ge 6$ with binary weight $\mathrm{popcount}(n - 2) = w$ that admits **no** carry-optimal Goldbach partition ($\Delta_c^*(n) > 0$). Using parallel colexicographic unranking + Gosper's hack (`research/carry/gosper_hunt.cpp`), pure-Python checks (`scripts/verify_nmin.py`), and a completely independent Python+Numba segmented bitset re-derivation (`scripts/verify_a1_to_a13_independent.py`, `78.62 s` for all 13 terms), we computed and verified the exact first **13 terms**:
 
 ```text
 6, 12, 52, 62, 188, 1448, 5342, 14992, 105274, 689072, 21852554, 743309774, 4706638234
@@ -178,7 +178,17 @@ Define $a(w) = n_{\min}(w)$ as the smallest even integer $n \ge 6$ with binary w
 | `11` | `21,852,554` | `0x14D718A` | 25 | `0x14D7188` |
 | `12` | `743,309,774` | `0x2C4E01CE` | 30 | Unique $w=12$ exception $\le 10^9$ (found in **2.15 s** via hybrid Sieve+Gosper) |
 | **`13`** | **`4,706,638,234`** | **`0x11889999A`** | **33** | Found in **14.77 s** (11.5× speedup): all 13 bits of `n - 2 = 0x118899998` lie at $\equiv 0, 3 \pmod 4$! |
-| **`14`** | $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874$ | `0x18998188089A` | `38..45` | Lower bound $> 150{,}005{,}088{,}256$ proved exhaustively via `gosper_hunt --range` sharding; upper bound verified across 401 modular-orbit families (up to `mod 12`) in [`orbit_hunt.cpp`](orbit_hunt.cpp) and verified in Python! |
+| **`14`** | **Bracket:** $1.5 \times 10^{11} < a(14) \le 27{,}047{,}582{,}238{,}874$ | `0x18998188089A` | `38..45` | **Exhaustive shard lower bound** $> 150{,}005{,}088{,}256$ via `gosper_hunt --range` (3 shards below); **heuristic upper bound** found in `mod 4 {0,3}` via [`orbit_hunt.cpp`](research/carry/orbit_hunt.cpp) with witness validity checked in Python (not proved minimal). |
+
+**Reproducing the `a(14)` lower-bound shards and asymptotic comparison:**
+
+```bash
+./build/gosper_hunt --range 0           50000000000  14 12 shard1.ckpt
+./build/gosper_hunt --range 50000000000 100000000000 14 12 shard2.ckpt
+./build/gosper_hunt --range 100000000000 150005088256 14 12 shard3.ckpt
+```
+
+As shown in [`figures/wmax_heuristic_fit.png`](figures/wmax_heuristic_fit.png), the PNT estimate $W_{\max}(N) \approx (\frac{2}{\ln 2} + o(1))\ln\ln N$ (`2.89 ln ln N`) is an **unproved asymptotic heuristic / conjecture** (Theorem 2 proves only $\ge (1 - o(1))\ln\ln N$, while the empirical OLS fit over finite $w = 2\dots 13$ has slope `5.12` before secondary $\log_2 w + \log_2\ln\ln N$ terms decay).
 
 #### Generalization to Arbitrary Base $b \ge 2$ ([`base_b_carry.cpp`](base_b_carry.cpp))
 
@@ -370,7 +380,7 @@ Counting all carry-optimal prime pairs $G_0(n)$ per even integer up to $10^6$:
 
 ## 4. Information-Theoretic Structure of Minimal Goldbach Witnesses $p_{\min}(n)$
 
-Treating the minimal Goldbach witness stream $\{p_{\min}(2k)\}$ as a discrete stochastic source across **5 billion even numbers** ($N = 10^{10}$, 38.134 s):
+Treating the minimal Goldbach witness stream $\{p_{\min}(n)\}$ over `n in [1048576, N]` as a discrete empirical histogram across **~5 billion even numbers** ($N = 10^{10}$, `4,999,475,713` evens, `38.134 s`), using the **plug-in MLE estimator** over `HIST_BINS = 256` bins for marginal entropy (first 255 odd primes `3..1619` plus overflow bin $\ge 1621$; alphabet bound $\log_2 256 = 8.0\text{ bits}$) and `TRANS_K = 32` bins for lag-1 mutual information (first 31 odd primes `3..131` plus overflow bin $\ge 137$; marginal entropy bound $H^{(32)}(X_t) \le \log_2 32 = 5.0\text{ bits}$):
 
 | Metric | $N = 10^9$ (500M evens) | $N = 10^{10}$ (5B evens) |
 |---|---:|---:|
@@ -385,8 +395,9 @@ Treating the minimal Goldbach witness stream $\{p_{\min}(2k)\}$ as a discrete st
 
 ### Key Structural Findings
 
-1. **Super-Mod-6 Mutual Information** ($I > \log_2 3 = 1.58496\text{ bits}$):
-   Knowing $p_{\min}(n)$ shares $1.5872\text{ bits}$ of mutual information with $p_{\min}(n+2)$ — strictly exceeding the $\log_2 3$ bits explainable by $n \bmod 6$ alone. The excess comes from **twin-prime witness propagation**: whenever $(p, p+2)$ is a twin prime pair and $n - p$ is prime, $(n + 2) - (p + 2) = n - p$ is deterministically prime, enforcing $p_{\min}(n + 2) \le p + 2$.
+1. **Exceeding the $\log_2 3$ Mod-6 Baseline** ($I = 1.5872 > \log_2 3 = 1.58496\text{ bits}$, strictly below $H^{(32)}(X_t) \le 5.0\text{ bits}$):
+   Under our `32`-bin alphabet (`TRANS_K = 32`), $I(X_t; X_{t+1})$ obeys the standard bound $I \le H^{(32)}(X_t) \le \log_2 32 = 5.0\text{ bits}$. Crucially, it exceeds $\log_2 3 = 1.58496\text{ bits}$ — the entropy of $n \bmod 6$ alone — because of **twin-prime witness propagation**: whenever $(p, p+2)$ is a twin prime pair and $n - p$ is prime, $(n + 2) - (p + 2) = n - p$ is deterministically prime, coupling $p_{\min}(n)$ and $p_{\min}(n + 2)$.
+   Independent bias-corrected audit at $N = 10^7$ (`4,475,713` evens, [`scripts/verify_entropy_stats.py`](scripts/verify_entropy_stats.py)) matches `research_suite` to all 6 decimal places (`H_plug = 4.262494 bits`, `I_plug = 1.602252 bits`, $H^{(32)} = 4.183413$ bits), with Miller–Madow estimates $H_{\mathrm{MM}} = 4.262512$ bits (95% contiguous block-bootstrap CI `[4.251357, 4.274350]`) and $I_{\mathrm{MM}} = 1.602160$ bits (95% block-bootstrap CI `[1.601379, 1.603226]`).
 2. **Chebyshev Mod-6 Witness Inversion** ($p = 31$ beats $p = 29$):
    Across all 5 billion even numbers up to $10^{10}$, `p = 31` (`4.0373%`, 201.8M hits) occurs **more frequently** as the minimal Goldbach witness than the strictly smaller prime `p = 29` (`3.9865%`, 199.3M hits). Because there are 5 primes $\equiv 5 \pmod 6$ up to 29 (`5, 11, 17, 23, 29`) but only 3 primes $\equiv 1 \pmod 6$ before 31 (`7, 13, 19`), the $n \equiv 2 \pmod 6$ class has a higher survival mass reaching `p = 31`.
 3. **Strict Run-Length Ceiling of 2:**
@@ -394,13 +405,18 @@ Treating the minimal Goldbach witness stream $\{p_{\min}(2k)\}$ as a discrete st
 
 ---
 
+## Verification & Prior-Art Ledgers
+
+- **[`docs/prior_art.md`](docs/prior_art.md)** — Live-verified literature, arXiv preprints, and OEIS sequence lookups.
+- **[`docs/verification.md`](docs/verification.md)** — Complete independent audit (Theorem 1/2 brute-force checks, `a(1)..a(13)` re-derivation, entropy bias/CI audit, and `benchmarks.json` ledger).
+
 ## Reproducing All Experiments
 
 ```bash
-g++ -O3 -march=native -std=c++17 -pthread research_suite.cpp -o research_suite
+g++ -O3 -std=c++17 -Iinclude -pthread research/frontiers/research_suite.cpp -o build/research_suite
 
-./research_suite lemoine 1e12 12
-./research_suite twin    1e11 12 --records
-./research_suite carry   1e9  12
-./research_suite entropy 1e10 12
+./build/research_suite lemoine 1e12 12
+./build/research_suite twin    1e11 12 --records
+./build/research_suite carry   1e9  12
+./build/research_suite entropy 1e10 12
 ```

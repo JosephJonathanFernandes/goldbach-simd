@@ -5,7 +5,7 @@
 
 > **Status:** Preprint draft — results not yet independently reviewed.
 
-This repository verifies Goldbach's conjecture up to $10^{12}$, Lemoine's conjecture up to $10^{12}$, and Twin-Prime Goldbach up to $10^{11}$ (confirming OEIS `A007534`) deterministically on a standard CPU. Its cache-blocked AVX2 segmented bucket sieve engine peaks at `4.33 B evens/s` on 12 threads using ~12 MB of RAM at $10^{12}$. Beyond standard verification, the project studies *carry-optimal* Goldbach partitions (minimal binary and base-$b$ addition carries), presenting an elementary Kummer/submask characterization, covering constructions, and candidate exception sequences documented as a preprint draft.
+This repository verifies Goldbach's conjecture up to $10^{12}$, Lemoine's conjecture up to $10^{12}$ (prior work reaches $10^{13}$), and Twin-Prime Goldbach up to $10^{11}$ (confirming OEIS `A007534`) deterministically on a standard CPU. Its cache-blocked AVX2 segmented bucket sieve engine runs up to `1.59 B evens/s` in portable `-O3` builds (`4.33 B evens/s` peak with prior `-march=native` builds) on 12 threads using ~12 MB of RAM at $10^{12}$. Beyond standard verification, the project studies *carry-optimal* Goldbach partitions (minimal binary and base-$b$ addition carries), presenting an elementary Kummer/submask characterization, covering constructions, and candidate exception sequences documented as a preprint draft.
 
 ## Table of Contents
 
@@ -28,20 +28,22 @@ This repository verifies Goldbach's conjecture up to $10^{12}$, Lemoine's conjec
 
 ## Benchmarks
 
-**Hardware & Build Environment (Benchmark Machine):**
-- **CPU:** `12th Gen Intel(R) Core(TM) i5-1235U` (10 cores / 12 logical threads)
-- **RAM:** `16 GB` (`15.7 GB` usable)
-- **OS:** `Windows 11 Home (Build 26300)`
-- **Compiler & Flags:** `MinGW GCC 6.3.0` (`g++ -O3 -march=native -std=c++14`)
-- **Recorded:** `2026`
+<!-- BENCHMARK_TABLE_START -->
+**Reproduced Hardware & Build Environment** (generated from [`docs/benchmarks.json`](docs/benchmarks.json), commit `77f1da2`, `2026-12-13`):
+- **CPU / Threads:** `12th Gen Intel(R) Core(TM) i5-1235U` (12 logical threads)
+- **RAM:** `15.7 GB`
+- **OS:** `Windows-11-10.0.26300-SP0`
+- **Compiler & Flags:** `g++ (MinGW.org GCC-6.3.0-1) 6.3.0` (`-O3 -std=c++14 -Wall -Wextra -Wpedantic -Werror -Iinclude src/goldbach.cpp -o build/goldbach.exe`)
+- **External `primesieve` baseline:** Not installed on host
 
-| $N$ | Baseline (`src/baseline.cpp`, 1T) | `src/goldbach.cpp` (12T) | Throughput | Largest min $p$ ($n = p + q$) | $\pi(N)$ |
-|---:|---:|---:|---:|---|---:|
-| $10^8$ | 2.315 s | **0.093 s** | 539 M evens/s | `1093` (60,119,912) | `5,761,455` |
-| $10^9$ | 27.261 s | **~0.14 s** (0.757 s 1T) | — | `1789` (721,013,438) | `50,847,534` |
-| $10^{10}$ | *(1.25 GB RAM)* | **1.154 s** | **4.33 B evens/s** | `1877` (7,473,202,036) | `455,052,511` |
-| $10^{11}$ | *(12.5 GB RAM)* | **13.827 s** | **3.62 B evens/s** | `2803` (35,884,080,836) | `4,118,054,813` |
-| $10^{12}$ | *(125 GB RAM)* | **200.813 s** | **2.49 B evens/s** | `3457` (599,533,546,358) | `37,607,912,018` |
+| $N$ | Baseline (`src/baseline.cpp`, 1T) | `src/goldbach.cpp` (1T) | `src/goldbach.cpp` (12T) | Throughput (12T) | Largest min $p$ ($n = p + q$) | $\pi(N)$ |
+|---:|---:|---:|---:|---:|---|---:|
+| $10^8$ | 6.082 s | 0.223 s | **0.163 s** | 307 M evens/s | `1093` (60,119,912) | `5,761,455` |
+| $10^9$ | 65.946 s | 1.956 s | **0.359 s** | **1.39 B evens/s** | `1789` (721,013,438) | `50,847,534` |
+| $10^{10}$ | *(1.25 GB RAM)* | 24.257 s | **3.143 s** | **1.59 B evens/s** | `1877` (7,473,202,036) | `455,052,511` |
+
+> Prior full-scale runs on this same host (recorded prior to benchmark automation; not re-timed on every CI pass): $10^{11}$ in `13.827 s` (`3.62 B evens/s`, min $p = 2803$ at `35,884,080,836`, $\pi = 4,118,054,813$), $10^{12}$ in `200.813 s` (`2.49 B evens/s`, min $p = 3457$ at `599,533,546,358`, $\pi = 37,607,912,018$).
+<!-- BENCHMARK_TABLE_END -->
 
 ![Benchmark Scaling](figures/benchmark_scaling.png)
 
@@ -72,13 +74,16 @@ Supported range: `[4, 2^64 - 16386]`. CLI syntax:
 
 ## Reproduce
 
-Run the automated correctness suite, C++ smoke tests, and 11 independent Python verification suites:
+Run the automated correctness suite, C++ smoke tests, and 13 independent verification suites:
 
 ```bash
 make test
 # or directly:
 python3 tests/run_tests.py
 python3 scripts/verify_all.py
+
+# Regenerate docs/benchmarks.json and update this README table:
+bash scripts/reproduce_benchmarks.sh
 ```
 
 Reproduce the core Goldbach benchmarks and range shards:
@@ -103,7 +108,9 @@ g++ -O3 -march=native -std=c++17 src/baseline.cpp -o build/baseline
 
 Detailed mathematical derivations, conjectures, heuristic bounds, and experiment outputs are maintained outside the README:
 
-- **[`RESEARCH.md`](RESEARCH.md)** — Full computational findings: Lemoine's conjecture to $10^{12}$, Twin-Prime Goldbach (`A007534`) to $10^{11}$, Carry-Optimal Goldbach and Universal Base-$b$ theory (`a(1)..a(13)`, verified bound on `a(14)`), non-standard bases, $k$-bit-flip prime graphs, covering constructions, and minimal-witness information theory.
+- **[`docs/verification.md`](docs/verification.md)** — Independent Phase 4 verification ledger (Theorem 1/2 brute-force checks, standalone Python+Numba re-derivation of `a(1)..a(13)`, entropy estimator/bias/CI audit, and `docs/benchmarks.json`).
+- **[`docs/prior_art.md`](docs/prior_art.md)** — Live-verified literature, arXiv preprints (`2304.00024` for Lemoine $10^{13}$), and OEIS lookups (`A007534`, `0` existing matches for candidate sequences).
+- **[`RESEARCH.md`](RESEARCH.md)** — Full computational findings: Lemoine's conjecture to $10^{12}$, Twin-Prime Goldbach (`A007534`) to $10^{11}$, Carry-Optimal Goldbach and Universal Base-$b$ theory (`a(1)..a(13)`, bracket on `a(14)`, [`figures/wmax_heuristic_fit.png`](figures/wmax_heuristic_fit.png)), non-standard bases, $k$-bit-flip prime graphs, covering constructions, and minimal-witness information theory.
 - **[`OEIS_SUBMISSIONS.md`](OEIS_SUBMISSIONS.md)** — Candidate OEIS sequence drafts (pending prior-art checks and external review).
 - **[`paper/carry_optimal_goldbach.tex`](paper/carry_optimal_goldbach.tex)** — LaTeX preprint draft (also packaged with figures in [`paper/arxiv_submission.tar.gz`](paper/arxiv_submission.tar.gz)).
 - **[`explorer.html`](explorer.html)** — Single-file interactive web explorer for carry-optimal partitions, sequences, and phase transitions.
