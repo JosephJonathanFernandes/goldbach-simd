@@ -1,29 +1,56 @@
 // baseline.cpp - the straightforward version (full sieve + vector<bool>), timed.
-// Build: g++ -O3 -std=c++14 baseline.cpp -o baseline
+// Build: g++ -O3 -std=c++17 -Wall -Wextra -Wpedantic src/baseline.cpp -o build/baseline
 #include <chrono>
-#include <cstdio>
+#include <cmath>
 #include <cstdlib>
+#include <iomanip>
+#include <iostream>
 #include <vector>
-using namespace std;
 
 int main(int argc, char** argv) {
-    const long long N = argc > 1 ? (long long)atof(argv[1]) : 1000000;
-    auto t0 = chrono::steady_clock::now();
-    vector<bool> isPrime(N + 1, true);
-    isPrime[0] = isPrime[1] = false;
-    for (long long i = 2; i * i <= N; i++)
-        if (isPrime[i])
-            for (long long j = i * i; j <= N; j += i) isPrime[j] = false;
-    vector<long long> primes;
-    for (long long i = 2; i <= N; i++) if (isPrime[i]) primes.push_back(i);
+    long long N = argc > 1 ? static_cast<long long>(std::llround(std::strtod(argv[1], nullptr))) : 1000000LL;
+    if (N & 1) --N;
+    if (N < 4) {
+        std::cout << "Nothing to verify.\n";
+        return 0;
+    }
+    auto t0 = std::chrono::steady_clock::now();
+    std::vector<bool> isPrime(static_cast<size_t>(N + 1), true);
+    isPrime[0] = false;
+    isPrime[1] = false;
+    for (long long i = 2; i * i <= N; ++i) {
+        if (isPrime[static_cast<size_t>(i)]) {
+            for (long long j = i * i; j <= N; j += i) {
+                isPrime[static_cast<size_t>(j)] = false;
+            }
+        }
+    }
+    std::vector<long long> primes;
+    for (long long i = 2; i <= N; ++i) {
+        if (isPrime[static_cast<size_t>(i)]) primes.push_back(i);
+    }
+    long long recordP = 0, recordN = 0;
     for (long long even = 4; even <= N; even += 2) {
         bool found = false;
         for (long long p : primes) {
             if (p > even / 2) break;
-            if (isPrime[even - p]) { found = true; break; }
+            if (isPrime[static_cast<size_t>(even - p)]) {
+                found = true;
+                if (p > recordP) {
+                    recordP = p;
+                    recordN = even;
+                }
+                break;
+            }
         }
-        if (!found) { printf("Counterexample found: %lld\n", even); return 0; }
+        if (!found) {
+            std::cout << "Counterexample found: " << even << "\n";
+            return 1;
+        }
     }
-    double s = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-    printf("Goldbach verified up to %lld in %.3f s\n", N, s);
+    double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    std::cout << "Goldbach verified up to " << N << " in " << std::fixed << std::setprecision(3) << s
+              << " s (pi=" << primes.size() << ", largest min p=" << recordP
+              << " at n=" << recordN << ")\n";
+    return 0;
 }
