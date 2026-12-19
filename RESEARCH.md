@@ -405,6 +405,9 @@ Treating the minimal Goldbach witness stream $\{p_{\min}(n)\}$ over `n in [10485
 
 ---
 
+- **Generalized Lemoine** (`carry_gen_lemoine.cpp`) and **Evil/Odious Parity Separation** (`research/variants/carry_evil_odious_pal.cpp`, $N = 10^8$, `26.76 s` on 12T): Since $\mathrm{pop}(p) + \mathrm{pop}(q) = w + 2 \equiv w \pmod 2$, odd $w$ forbids `EE`/`OO` and even $w$ forbids `EO` (`0` forbidden hits verified). Admissible densities: `EE = 95.93022%` (min exceptions `w=2..12`: `12, 62, 128, 1982, 7424, 1828202`), `OO = 96.83717%` (`8, 62, 352, 1912, 72160, 1661392`), `EO = 98.98202%` (`w=3..11`: `52, 188, 5342, 105274, 21852554`, matching all odd-weight terms of `a(w)`).
+- **Minimal-Carry $\mathbb{Z}[\sqrt{-2}]$ Goldbach ($a^2 + 2$, $b = 1$)** (`research/base_b/heegner2_carry.cpp`, $N = 10^7$, `97.89 s` on 12T): Every odd prime $a^2 + 2$ with $a > 1$ satisfies $a \equiv 3 \pmod 6$, so $n \equiv 2, 4 \pmod 6$ has `0` carry-optimal pairs with $a, c > 1$. On $n \equiv 0 \pmod 6$, `93.2137%` (`1,553,561 / 1,666,666`) succeed with minimal exceptions $h_1(2 \dots 12) = 132, 72, 144, 216, 1200, 1854, 7116, 23502, 110052, 883788, 7276776$ and `0` exceptions for $w \ge 13$.
+
 ## Verification & Prior-Art Ledgers
 
 - **[`docs/prior_art.md`](docs/prior_art.md)** — Live-verified literature, arXiv preprints, and OEIS sequence lookups.
