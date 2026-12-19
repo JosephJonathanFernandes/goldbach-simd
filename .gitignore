@@ -29,6 +29,7 @@ carry_estermann
 carry_eureka_cubes
 carry_evil_odious_pal
 carry_exact
+carry_excess_spectrum
 carry_gen_lemoine
 carry_graph
 carry_prime_constellations
@@ -38,11 +39,13 @@ carry_romanov_hl
 carry_safe_primes
 carry_squares
 carry_variants
+carry_weight_balance
 carryless_k
 covering_2class
 covering_3class
 covering_improve
 eisenstein_carry
+fibbinary_carry
 flip_baseb_graph
 flip2_graph
 flipk_graph
