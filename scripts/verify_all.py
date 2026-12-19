@@ -24,6 +24,7 @@ VERIFIERS = [
     "scripts/verify_topic_batch2.py",
     "scripts/verify_topic_batch3.py",
     "scripts/verify_topic_batch4.py",
+    "scripts/verify_topic_batch5.py",
     "scripts/audit_and_package.py",
 ]
 
