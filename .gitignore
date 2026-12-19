@@ -25,6 +25,7 @@ bibase_carry
 carry_ap_goldbach
 carry_chen
 carry_comet
+carry_consecutive_primes
 carry_dual
 carry_estermann
 carry_eureka_cubes
@@ -41,10 +42,12 @@ carry_romanov_hl
 carry_safe_primes
 carry_squares
 carry_variants
+carry_waring_goldbach
 carry_weight_balance
 carryless_k
 covering_2class
 covering_3class
+covering_baseb_improve
 covering_improve
 eisenstein_carry
 fibbinary_carry
