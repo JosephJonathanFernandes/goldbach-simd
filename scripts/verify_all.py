@@ -20,6 +20,7 @@ VERIFIERS = [
     "scripts/verify_flipk_chen_cubes.py",
     "scripts/verify_safe_baseb_est.py",
     "scripts/verify_const_quat_genlem.py",
+    "scripts/verify_topic_batch.py",
     "scripts/verify_topic_batch2.py",
     "scripts/audit_and_package.py",
 ]
