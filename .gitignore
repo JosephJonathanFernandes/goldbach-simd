@@ -21,6 +21,7 @@ balanced_ternary_carry
 base_b_carry
 base_b_comet
 baseline
+bibase_carry
 carry_ap_goldbach
 carry_chen
 carry_comet
@@ -30,6 +31,7 @@ carry_eureka_cubes
 carry_evil_odious_pal
 carry_exact
 carry_gen_lemoine
+carry_goldbach_graph
 carry_graph
 carry_prime_constellations
 carry_prime_powers
@@ -50,6 +52,7 @@ gaussian_carry
 goldbach
 gosper_hunt
 heegner2_carry
+lemoine_2adic_carry
 lemoine_carry
 nonstandard_carry
 orbit_hunt
