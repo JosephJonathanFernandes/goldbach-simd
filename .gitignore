@@ -35,6 +35,7 @@ carry_excess_spectrum
 carry_gen_lemoine
 carry_goldbach_graph
 carry_graph
+carry_prime_ap3
 carry_prime_constellations
 carry_prime_powers
 carry_quaternary
@@ -49,7 +50,9 @@ covering_2class
 covering_3class
 covering_baseb_improve
 covering_improve
+double_carryless_goldbach
 eisenstein_carry
+factoradic_carry
 fibbinary_carry
 flip_baseb_graph
 flip2_graph
