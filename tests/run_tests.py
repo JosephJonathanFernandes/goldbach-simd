@@ -266,7 +266,7 @@ def test_simd_equivalence(goldbach_bin):
 def test_checkpoint_and_corruption(goldbach_bin):
     print("[4/6] Checkpoint/resume and corruption tests...")
     with tempfile.TemporaryDirectory() as td:
-        target_n = "600000000"
+        target_n = "1500000000"
         clean_ref = parse_goldbach_output(run_cmd([goldbach_bin, target_n, "2"]).stdout)
 
         ckpt = os.path.join(td, "test.ckpt")
@@ -277,17 +277,17 @@ def test_checkpoint_and_corruption(goldbach_bin):
             text=True,
         )
         mid_ok = False
-        deadline = time.time() + 30.0
+        deadline = time.time() + 45.0
         while time.time() < deadline and proc.poll() is None:
             if os.path.exists(ckpt):
                 try:
                     txt = open(ckpt, encoding="utf-8").read().strip().split()
-                    if len(txt) == 9 and 0 < int(txt[3]) < 72:
+                    if len(txt) == 9 and 0 < int(txt[3]) < 179:
                         mid_ok = True
                         break
                 except OSError:
                     pass
-            time.sleep(0.05)
+            time.sleep(0.01)
 
         if proc.poll() is None:
             proc.kill()

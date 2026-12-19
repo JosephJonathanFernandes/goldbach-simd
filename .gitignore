@@ -19,7 +19,9 @@ __pycache__/
 # Extensionless Linux/macOS executables
 balanced_ternary_carry
 base_b_carry
+base_b_comet
 baseline
+carry_ap_goldbach
 carry_chen
 carry_comet
 carry_dual
@@ -30,6 +32,7 @@ carry_exact
 carry_gen_lemoine
 carry_graph
 carry_prime_constellations
+carry_prime_powers
 carry_quaternary
 carry_romanov_hl
 carry_safe_primes
