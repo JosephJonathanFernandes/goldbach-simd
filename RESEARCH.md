@@ -405,6 +405,10 @@ Treating the minimal Goldbach witness stream $\{p_{\min}(n)\}$ over `n in [10485
 
 ---
 
+- **Carry-Optimal Prime-Power Goldbach ($p + q^2, p + q^3$)** (`research/variants/carry_prime_powers.cpp`, $N = 10^8$, `17.76 s` on 12T): `p + q^2` (`1,228` odd prime squares) covers `31.66900%` (first hit `n = 12`, uniform across `n mod 8`), while `p + q^3` (`89` odd prime cubes) covers `4.94482%` (first hit `n = 32`) with an `8:1` mod-8 asymmetry (`n=0 mod 8: 9.4335%` vs `n=2 mod 8: 1.1802%`).
+- **AP-Restricted Carry-Optimal Goldbach Taxonomy** (`research/variants/carry_ap_goldbach.cpp`, $N = 10^8$, `6.23 s` on 12T): `(3,3) mod 4` and `(3,3),(5,5),(7,7) mod 8` are `0.00000%` (obstructed). Admissible classes: `1 mod 4` (`98.40061%`), `1 mod 3` (`98.48609%`), `2 mod 3` (`98.79364%`), and `1 mod 8` (`97.61363%`); `a(11) = 21,852,554` is simultaneously the `w = 11` minimal exception in `1 mod 4`, `1 mod 3`, and `1 mod 8`.
+- **Base-2/3/4 Carry-Optimal Comets & Dominance** (`research/base_b/base_b_comet.cpp`, $N = 5 \times 10^5$, `5.71 s` on 12T): `0` violations of $G_0^{(4)}(n) \ge G_0^{(2)}(n)$ (`p, q > 4`). Base-4 recovers the Hardy–Littlewood `2.146×` mod-6 band ratio (`rho(0)=6.688, rho(2)=3.116, rho(4)=3.575`), while Base-3 exhibits a `~3:1` mod-6 asymmetry (`rho(0)=6.193, rho(2)=6.144, rho(4)=2.082`) driven by the `M_0 = 2` vs `0` digit-choice factor at `n = 4 mod 6`.
+
 ## Verification & Prior-Art Ledgers
 
 - **[`docs/prior_art.md`](docs/prior_art.md)** — Live-verified literature, arXiv preprints, and OEIS sequence lookups.
