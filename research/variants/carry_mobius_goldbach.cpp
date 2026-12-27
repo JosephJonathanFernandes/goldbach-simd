@@ -91,7 +91,7 @@ static void buildOddMobius(u64 lim) {
     std::vector<uint32_t> segProd(segOdds);
 
     for (u64 lo = 3; lo <= lim; lo += 2ULL * segOdds) {
-        u64 hi = std::min(lim, lo + 2ULL * segOdds - 2ULL);
+        u64 hi = std::min<u64>(lim, lo + 2ULL * segOdds - 2ULL);
         u64 cnt = (hi - lo) / 2ULL + 1ULL;
         for (u64 i = 0; i < cnt; ++i) {
             segMu[i] = 1;
@@ -238,7 +238,7 @@ int main(int argc, char** argv) {
     auto t2 = std::chrono::steady_clock::now();
 
     // Part 2: Submask Mobius cancellation over [1000, min(N, 1e6)].
-    u64 cN = std::min(N, 1000000ULL);
+    u64 cN = std::min<u64>(N, 1000000ULL);
     std::vector<CancelTask> cTasks(nT);
     std::vector<gb::Thread> cThreads;
     u64 cEvens = (cN >= 1000) ? ((cN - 1000) / 2 + 1) : 0;
