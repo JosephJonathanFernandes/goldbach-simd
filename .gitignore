@@ -24,7 +24,9 @@ base_b_lemoine
 baseline
 bibase_carry
 carry_ap_goldbach
+carry_binary_palindromes
 carry_chen
+carry_chromatic_clique
 carry_comet
 carry_consecutive_primes
 carry_delta2_classification
@@ -59,6 +61,7 @@ composite_base_carry
 covering_2class
 covering_2class_lemoine
 covering_3class
+covering_3class_lemoine
 covering_baseb_improve
 covering_improve
 covering_lemoine_improve
