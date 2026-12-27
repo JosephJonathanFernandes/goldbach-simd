@@ -36,6 +36,7 @@ carry_excess_spectrum
 carry_gen_lemoine
 carry_goldbach_graph
 carry_graph
+carry_k_almost_primes
 carry_mobius_goldbach
 carry_msb_spectrum
 carry_position_spectrum
@@ -47,12 +48,14 @@ carry_romanov_hl
 carry_safe_primes
 carry_semiprime_goldbach
 carry_squares
+carry_triangle_graph
 carry_variants
 carry_waring_goldbach
 carry_weight_balance
 carryless_k
 composite_base_carry
 covering_2class
+covering_2class_lemoine
 covering_3class
 covering_baseb_improve
 covering_improve
