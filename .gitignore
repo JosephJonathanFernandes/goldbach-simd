@@ -41,6 +41,7 @@ carry_fermat_free
 carry_gen_lemoine
 carry_goldbach_graph
 carry_graph
+carry_graph_c4_diamonds
 carry_k_almost_primes
 carry_minimal_witness_spectrum
 carry_mobius_goldbach
@@ -56,6 +57,7 @@ carry_safe_primes
 carry_semiprime_goldbach
 carry_squares
 carry_triangle_graph
+carry_twin_witness_coupling
 carry_variants
 carry_waring_goldbach
 carry_weight_balance
@@ -89,6 +91,7 @@ lemoine_graph_triangles
 lemoine_minimal_witness
 lemoine_prime_powers
 lemoine_variants
+negaternary_carry
 nonstandard_carry
 orbit_hunt
 primorial_carry
