@@ -22,6 +22,7 @@ base_b_carry
 base_b_comet
 base_b_lemoine
 base_b_ternary_carry
+base_b_twin_carry
 baseline
 bibase_carry
 carry_ap_goldbach
@@ -39,6 +40,7 @@ carry_exact
 carry_excess_spectrum
 carry_fermat_free
 carry_gen_lemoine
+carry_goldbach_4th_powers
 carry_goldbach_graph
 carry_graph
 carry_graph_c4_diamonds
@@ -88,6 +90,7 @@ lemoine_carry
 lemoine_carry_graph
 lemoine_comet
 lemoine_graph_triangles
+lemoine_k_almost
 lemoine_minimal_witness
 lemoine_prime_powers
 lemoine_variants
