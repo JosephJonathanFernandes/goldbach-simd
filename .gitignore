@@ -27,6 +27,7 @@ base_b_twin_carry
 baseline
 bibase_carry
 carry_ap_goldbach
+carry_balanced_primes
 carry_binary_palindromes
 carry_chen
 carry_chromatic_clique
@@ -42,6 +43,7 @@ carry_excess_spectrum
 carry_fermat_free
 carry_gen_lemoine
 carry_goldbach_4th_powers
+carry_graph_degrees
 carry_goldbach_graph
 carry_graph_distances
 carry_graph
@@ -93,6 +95,7 @@ lemoine_ap_carry
 lemoine_binary_palindromes
 lemoine_carry
 lemoine_carry_graph
+lemoine_fermat_free
 lemoine_comet
 lemoine_graph_components
 lemoine_graph_triangles
