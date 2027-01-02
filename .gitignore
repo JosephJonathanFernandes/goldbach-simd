@@ -50,10 +50,12 @@ carry_graph_degrees
 carry_goldbach_graph
 carry_graph_degeneracy
 carry_graph_distances
+carry_graph_matching
 carry_graph_spectral
 carry_graph
 carry_graph_c4_diamonds
 carry_k_almost_primes
+carry_isolated_primes
 carry_minimal_witness_spectrum
 carry_mobius_goldbach
 carry_msb_spectrum
@@ -102,6 +104,7 @@ lemoine_balanced_primes
 lemoine_binary_palindromes
 lemoine_carry
 lemoine_carry_graph
+lemoine_equal_popcount
 lemoine_fermat_free
 lemoine_comet
 lemoine_graph_components
