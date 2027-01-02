@@ -19,6 +19,7 @@ __pycache__/
 # Extensionless Linux/macOS executables
 balanced_ternary_carry
 base_16_30_carry
+base_5_7_11_carry
 base_b_carry
 base_b_comet
 base_b_lemoine
@@ -48,6 +49,7 @@ carry_graph_degrees
 carry_goldbach_graph
 carry_graph_degeneracy
 carry_graph_distances
+carry_graph_spectral
 carry_graph
 carry_graph_c4_diamonds
 carry_k_almost_primes
@@ -65,6 +67,7 @@ carry_safe_primes
 carry_semiprime_goldbach
 carry_squarefree_shifted
 carry_squares
+carry_strong_weak_primes
 carry_triangle_graph
 carry_twin_witness_coupling
 carry_variants
