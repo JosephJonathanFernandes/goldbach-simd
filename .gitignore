@@ -37,6 +37,7 @@ carry_comet
 carry_consecutive_primes
 carry_delta2_classification
 carry_dual
+carry_equal_popcount
 carry_estermann
 carry_eureka_cubes
 carry_evil_odious_pal
@@ -104,10 +105,12 @@ lemoine_carry_graph
 lemoine_fermat_free
 lemoine_comet
 lemoine_graph_components
+lemoine_graph_spectral
 lemoine_graph_triangles
 lemoine_k_almost
 lemoine_minimal_witness
 lemoine_prime_powers
+lemoine_strong_weak_primes
 lemoine_variants
 negaternary_carry
 nonstandard_carry
